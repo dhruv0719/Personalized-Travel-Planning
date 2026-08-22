@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Calendar, MapPin, DollarSign, ArrowRight, Share2, Trash2 } from "lucide-react";
 import { Trip } from "@/lib/types";
 import { Badge } from "@/components/ui/Badge";
+import { formatIndianDate } from "@/lib/date";
 
 interface TripCardProps {
   trip: Trip;
@@ -26,14 +27,7 @@ export const TripCard: React.FC<TripCardProps> = ({ trip, onDelete, onShare }) =
     }
   };
 
-  const formatDate = (dateStr: string) => {
-    try {
-      const d = new Date(dateStr);
-      return d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
-    } catch {
-      return dateStr;
-    }
-  };
+  const formatDate = (dateStr: string) => formatIndianDate(dateStr);
 
   return (
     <div className="glass-card rounded-2xl overflow-hidden flex flex-col group border border-slate-800/80 hover:border-brand-500/40 transition-all duration-300">

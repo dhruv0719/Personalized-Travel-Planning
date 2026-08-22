@@ -35,6 +35,15 @@ export default function CreateTripPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    let start = formData.startDate;
+    let end = formData.endDate;
+
+    if (start && end && new Date(start) > new Date(end)) {
+      alert("Error: Start Date cannot be after End Date.");
+      return;
+    }
+
     setIsLoading(true);
 
     try {
@@ -43,8 +52,8 @@ export default function CreateTripPage() {
         name: formData.name,
         description: formData.description,
         cover_image_url: formData.coverImageUrl,
-        start_date: formData.startDate,
-        end_date: formData.endDate,
+        start_date: start,
+        end_date: end,
         status: "upcoming",
         is_public: formData.isPublic,
       });
@@ -53,8 +62,8 @@ export default function CreateTripPage() {
       if (selectedCityId) {
         await ApiClient.addStop(createdTrip.id, {
           city_id: selectedCityId,
-          arrival_date: formData.startDate,
-          departure_date: formData.endDate,
+          arrival_date: start,
+          departure_date: end,
           order_index: 1,
           budget: 1000,
           notes: "Initial destination stop",

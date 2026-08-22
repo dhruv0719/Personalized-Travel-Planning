@@ -1,6 +1,6 @@
 from datetime import date, datetime
 from typing import Optional, List
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, model_validator
 from app.schemas.trip_stop import TripStopResponse
 from app.schemas.expense import ExpenseResponse
 
@@ -13,6 +13,12 @@ class TripBase(BaseModel):
     end_date: date
     status: str = "upcoming"  # draft, upcoming, ongoing, completed
     is_public: bool = False
+
+    @model_validator(mode="after")
+    def check_dates(self) -> "TripBase":
+        if self.start_date and self.end_date and self.start_date > self.end_date:
+            raise ValueError("Start date cannot be after end date")
+        return self
 
 
 class TripCreate(TripBase):
@@ -27,6 +33,13 @@ class TripUpdate(BaseModel):
     end_date: Optional[date] = None
     status: Optional[str] = None
     is_public: Optional[bool] = None
+
+    @model_validator(mode="after")
+    def check_dates(self) -> "TripUpdate":
+        if self.start_date is not None and self.end_date is not None:
+            if self.start_date > self.end_date:
+                raise ValueError("Start date cannot be after end date")
+        return self
 
 
 class TripResponse(TripBase):

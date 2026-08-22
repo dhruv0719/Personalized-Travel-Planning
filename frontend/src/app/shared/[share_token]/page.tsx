@@ -17,6 +17,7 @@ import {
 import { ApiClient } from "@/lib/api";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
+import { formatIndianDate } from "@/lib/date";
 
 export default function PublicSharedTripPage() {
   const params = useParams();
@@ -119,7 +120,7 @@ export default function PublicSharedTripPage() {
                   <h3 className="text-sm font-bold text-white">
                     Day {day.day_number} - <span className="text-brand-400">{day.city_name}</span>
                   </h3>
-                  <span className="text-xs text-slate-400">{day.date}</span>
+                  <span className="text-xs text-slate-400">{formatIndianDate(day.date)}</span>
                 </div>
               </div>
               <span className="text-xs font-semibold text-emerald-400">${day.total_cost}</span>

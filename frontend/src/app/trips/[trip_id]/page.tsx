@@ -19,6 +19,7 @@ import { ApiClient } from "@/lib/api";
 import { TripItineraryResponse, Trip } from "@/lib/types";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
+import { formatIndianDate } from "@/lib/date";
 
 export default function TripOverviewPage() {
   const params = useParams();
@@ -135,7 +136,7 @@ export default function TripOverviewPage() {
                     <span>Day {day.day_number}</span>
                     <span className="text-xs font-normal text-brand-400">({day.city_name})</span>
                   </h3>
-                  <span className="text-xs text-slate-400">{day.date}</span>
+                  <span className="text-xs text-slate-400">{formatIndianDate(day.date)}</span>
                 </div>
               </div>
 

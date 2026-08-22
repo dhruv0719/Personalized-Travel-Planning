@@ -6,6 +6,7 @@ import Link from "next/link";
 import { Calendar as CalendarIcon, Clock, DollarSign, ArrowLeft, Layers, Plus } from "lucide-react";
 import { ApiClient } from "@/lib/api";
 import { Badge } from "@/components/ui/Badge";
+import { formatIndianDate } from "@/lib/date";
 
 export default function TripCalendarPage() {
   const params = useParams();
@@ -60,7 +61,7 @@ export default function TripCalendarPage() {
           </div>
           <h1 className="text-3xl font-black text-white tracking-tight">Calendar & Timeline Schedule</h1>
           <p className="text-xs text-slate-400 mt-1">
-            Visual day-by-day calendar view for {trip.name} ({trip.start_date} to {trip.end_date})
+            Visual day-by-day calendar view for {trip.name} ({formatIndianDate(trip.start_date)} to {formatIndianDate(trip.end_date)})
           </p>
         </div>
 
@@ -98,7 +99,7 @@ export default function TripCalendarPage() {
                 >
                   <div>
                     <span className="text-xs font-bold block text-white">Day {idx + 1}</span>
-                    <span className="text-[11px] text-slate-400">{dateStr}</span>
+                    <span className="text-[11px] text-slate-400">{formatIndianDate(dateStr)}</span>
                   </div>
                   <Badge variant={count > 0 ? "brand" : "neutral"}>
                     {count} {count === 1 ? "Item" : "Items"}
@@ -116,7 +117,7 @@ export default function TripCalendarPage() {
               <span className="text-xs text-brand-400 font-semibold uppercase tracking-wider">
                 Schedule Details
               </span>
-              <h3 className="text-xl font-bold text-white tracking-tight">{selectedDate}</h3>
+              <h3 className="text-xl font-bold text-white tracking-tight">{formatIndianDate(selectedDate)}</h3>
             </div>
             <Link
               href={`/trips/${tripId}/build`}

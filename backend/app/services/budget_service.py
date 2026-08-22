@@ -14,8 +14,13 @@ class BudgetService:
         Aggregates estimated costs from itinerary items and explicit expenses
         categorized by transport, accommodation, food, activities, shopping, other.
         """
+        start_date = trip.start_date
+        end_date = trip.end_date
+        if start_date and end_date and start_date > end_date:
+            start_date, end_date = end_date, start_date
+
         # Duration in days
-        delta = (trip.end_date - trip.start_date).days
+        delta = (end_date - start_date).days
         days = max(1, delta + 1)
 
         category_totals = {

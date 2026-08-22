@@ -24,6 +24,7 @@ import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
 import { Input } from "@/components/ui/Input";
 import { Badge } from "@/components/ui/Badge";
+import { formatIndianDate } from "@/lib/date";
 
 export default function BuildItineraryPage() {
   const params = useParams();
@@ -95,11 +96,31 @@ export default function BuildItineraryPage() {
 
   const handleAddStop = async (e: React.FormEvent) => {
     e.preventDefault();
+    let arrival = newStopArrival;
+    let departure = newStopDeparture;
+
+    if (arrival && departure && new Date(arrival) > new Date(departure)) {
+      alert("Error: Arrival date cannot be after Departure date.");
+      return;
+    }
+
+    if (trip) {
+      const tripStart = new Date(trip.start_date);
+      const tripEnd = new Date(trip.end_date);
+      const stopArrival = new Date(arrival);
+      const stopDeparture = new Date(departure);
+
+      if (stopArrival < tripStart || stopArrival > tripEnd || stopDeparture < tripStart || stopDeparture > tripEnd) {
+        alert(`Error: Stop dates must be within trip range (${formatIndianDate(trip.start_date)} to ${formatIndianDate(trip.end_date)})`);
+        return;
+      }
+    }
+
     try {
       await ApiClient.addStop(tripId, {
         city_id: newStopCityId,
-        arrival_date: newStopArrival,
-        departure_date: newStopDeparture,
+        arrival_date: arrival,
+        departure_date: departure,
         budget: parseFloat(newStopBudget) || 0,
         order_index: stops.length + 1,
       });
@@ -141,6 +162,23 @@ export default function BuildItineraryPage() {
     e.preventDefault();
     if (!activeStopIdForActivity) return;
 
+    const activeStop = stops.find((s) => s.id === activeStopIdForActivity);
+    if (activeStop) {
+      const stopArrival = new Date(activeStop.arrival_date);
+      const stopDeparture = new Date(activeStop.departure_date);
+      const itemDate = new Date(newItemDate);
+
+      if (itemDate < stopArrival || itemDate > stopDeparture) {
+        alert(`Error: Activity date must be within stop dates (${formatIndianDate(activeStop.arrival_date)} to ${formatIndianDate(activeStop.departure_date)})`);
+        return;
+      }
+    }
+
+    if (newItemStartTime && newItemEndTime && newItemStartTime >= newItemEndTime) {
+      alert("Error: End time must be after start time.");
+      return;
+    }
+
     try {
       await ApiClient.addItineraryItem(activeStopIdForActivity, {
         activity_id: newItemActivityId || undefined,
@@ -167,6 +205,8 @@ export default function BuildItineraryPage() {
     }
   };
 
+  const activeStop = stops.find((s) => s.id === activeStopIdForActivity);
+
   if (isLoading || !trip) {
     return (
       <div className="max-w-7xl mx-auto px-4 py-20 text-center">
@@ -184,7 +224,7 @@ export default function BuildItineraryPage() {
           <div>
             <div className="flex items-center gap-2 mb-1.5">
               <Badge variant="brand">Itinerary Builder</Badge>
-              <span className="text-xs text-slate-400 font-medium">{trip.start_date} - {trip.end_date}</span>
+              <span className="text-xs text-slate-400 font-medium">{formatIndianDate(trip.start_date)} - {formatIndianDate(trip.end_date)}</span>
             </div>
             <h1 className="text-2xl sm:text-4xl font-black text-white tracking-tight">{trip.name}</h1>
             <p className="text-xs text-slate-400 mt-1 max-w-2xl">{trip.description}</p>
@@ -266,7 +306,7 @@ export default function BuildItineraryPage() {
                       <div className="flex items-center gap-3 text-xs text-slate-400 mt-0.5">
                         <span className="flex items-center gap-1">
                           <Calendar className="w-3.5 h-3.5 text-brand-400" />
-                          {stop.arrival_date} to {stop.departure_date}
+                          {formatIndianDate(stop.arrival_date)} to {formatIndianDate(stop.departure_date)}
                         </span>
                         <span className="flex items-center gap-1">
                           <DollarSign className="w-3.5 h-3.5 text-accent-400" />
@@ -313,7 +353,7 @@ export default function BuildItineraryPage() {
                               <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded bg-brand-500/20 text-brand-300">
                                 {item.item_type}
                               </span>
-                              <span className="text-xs text-slate-400">{item.date}</span>
+                              <span className="text-xs text-slate-400">{formatIndianDate(item.date)}</span>
                             </div>
                             <h4 className="text-sm font-bold text-white">{item.title}</h4>
                             <div className="flex items-center gap-3 text-xs text-slate-400">
@@ -391,6 +431,8 @@ export default function BuildItineraryPage() {
               type="date"
               value={newStopArrival}
               onChange={(e) => setNewStopArrival(e.target.value)}
+              min={trip.start_date}
+              max={trip.end_date}
               required
             />
             <Input
@@ -398,6 +440,8 @@ export default function BuildItineraryPage() {
               type="date"
               value={newStopDeparture}
               onChange={(e) => setNewStopDeparture(e.target.value)}
+              min={trip.start_date}
+              max={trip.end_date}
               required
             />
           </div>
@@ -503,6 +547,8 @@ export default function BuildItineraryPage() {
               type="date"
               value={newItemDate}
               onChange={(e) => setNewItemDate(e.target.value)}
+              min={activeStop?.arrival_date}
+              max={activeStop?.departure_date}
               required
             />
             <Input

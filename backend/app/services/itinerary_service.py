@@ -1,5 +1,5 @@
-from datetime import timedelta, date
-from typing import List, Dict, Any
+from datetime import timedelta, date, time
+from typing import List, Dict, Any, Optional
 from sqlalchemy.orm import Session, joinedload
 from app.db.models.trip import Trip
 from app.db.models.trip_stop import TripStop
@@ -29,9 +29,14 @@ class ItineraryService:
         date_map: Dict[date, Dict[str, Any]] = {}
 
         # Initialize all days between start_date and end_date
-        current_date = trip.start_date
+        start_date = trip.start_date
+        end_date = trip.end_date
+        if start_date and end_date and start_date > end_date:
+            start_date, end_date = end_date, start_date
+
+        current_date = start_date
         day_count = 1
-        while current_date <= trip.end_date:
+        while current_date <= end_date:
             date_map[current_date] = {
                 "date": current_date,
                 "day_number": day_count,
@@ -45,8 +50,13 @@ class ItineraryService:
         # Populate city names and items from stops
         for stop in stops:
             city_name = stop.city.name if stop.city else "Stop"
-            stop_curr = stop.arrival_date
-            while stop_curr <= stop.departure_date:
+            arrival_date = stop.arrival_date
+            departure_date = stop.departure_date
+            if arrival_date and departure_date and arrival_date > departure_date:
+                arrival_date, departure_date = departure_date, arrival_date
+
+            stop_curr = arrival_date
+            while stop_curr <= departure_date:
                 if stop_curr in date_map:
                     date_map[stop_curr]["city_name"] = city_name
                 stop_curr += timedelta(days=1)
@@ -109,3 +119,40 @@ class ItineraryService:
             ]
 
         return calendar_dict
+
+    @staticmethod
+    def check_time_overlap(
+        db: Session,
+        trip_id: str,
+        item_date: date,
+        start_time: time,
+        end_time: time,
+        exclude_item_id: Optional[str] = None
+    ) -> bool:
+        """
+        Returns True if there is an overlapping itinerary item on the same date for the given trip.
+        """
+        # 1. Get all stop IDs for this trip
+        stops = db.query(TripStop).filter(TripStop.trip_id == trip_id).all()
+        stop_ids = [s.id for s in stops]
+        if not stop_ids:
+            return False
+
+        # 2. Get all itinerary items on the same date for these stops
+        query = db.query(ItineraryItem).filter(
+            ItineraryItem.trip_stop_id.in_(stop_ids),
+            ItineraryItem.date == item_date,
+            ItineraryItem.start_time.isnot(None),
+            ItineraryItem.end_time.isnot(None)
+        )
+        if exclude_item_id:
+            query = query.filter(ItineraryItem.id != exclude_item_id)
+            
+        existing_items = query.all()
+
+        # 3. Check for overlaps: new_start < existing_end AND existing_start < new_end
+        for item in existing_items:
+            if start_time < item.end_time and item.start_time < end_time:
+                return True
+
+        return False

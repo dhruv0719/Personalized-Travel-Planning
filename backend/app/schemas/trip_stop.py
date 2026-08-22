@@ -1,6 +1,6 @@
 from datetime import date, datetime
 from typing import Optional, List
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, model_validator
 from app.schemas.city import CityResponse
 from app.schemas.itinerary import ItineraryItemResponse
 
@@ -12,6 +12,12 @@ class TripStopBase(BaseModel):
     order_index: int = 1
     budget: float = 0.0
     notes: Optional[str] = None
+
+    @model_validator(mode="after")
+    def check_dates(self) -> "TripStopBase":
+        if self.arrival_date and self.departure_date and self.arrival_date > self.departure_date:
+            raise ValueError("Arrival date cannot be after departure date")
+        return self
 
 
 class TripStopCreate(TripStopBase):
@@ -25,6 +31,13 @@ class TripStopUpdate(BaseModel):
     order_index: Optional[int] = None
     budget: Optional[float] = None
     notes: Optional[str] = None
+
+    @model_validator(mode="after")
+    def check_dates(self) -> "TripStopUpdate":
+        if self.arrival_date is not None and self.departure_date is not None:
+            if self.arrival_date > self.departure_date:
+                raise ValueError("Arrival date cannot be after departure date")
+        return self
 
 
 class TripStopReorder(BaseModel):

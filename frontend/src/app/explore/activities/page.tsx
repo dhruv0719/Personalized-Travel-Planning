@@ -9,6 +9,7 @@ import { Activity, Trip } from "@/lib/types";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
+import { formatIndianDate } from "@/lib/date";
 
 function ExploreActivitiesContent() {
   const searchParams = useSearchParams();
@@ -195,7 +196,7 @@ function ExploreActivitiesContent() {
           >
             {userTrips.map((t) => (
               <option key={t.id} value={t.id}>
-                {t.name} ({t.start_date})
+                {t.name} ({formatIndianDate(t.start_date)})
               </option>
             ))}
           </select>

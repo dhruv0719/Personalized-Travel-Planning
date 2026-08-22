@@ -1,11 +1,11 @@
 from datetime import date, time, datetime
 from typing import Optional, List, Any
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, model_validator
 from app.schemas.activity import ActivityResponse
 
 
 class ItineraryItemBase(BaseModel):
-    trip_stop_id: str
+    trip_stop_id: Optional[str] = None
     activity_id: Optional[str] = None
     item_type: str = "activity"  # activity, transport, hotel, meal, other
     title: str
@@ -16,6 +16,13 @@ class ItineraryItemBase(BaseModel):
     estimated_cost: float = 0.0
     notes: Optional[str] = None
     order_index: int = 1
+
+    @model_validator(mode="after")
+    def check_times(self) -> "ItineraryItemBase":
+        if self.start_time is not None and self.end_time is not None:
+            if self.start_time >= self.end_time:
+                raise ValueError("End time must be after start time")
+        return self
 
 
 class ItineraryItemCreate(ItineraryItemBase):
@@ -33,6 +40,13 @@ class ItineraryItemUpdate(BaseModel):
     estimated_cost: Optional[float] = None
     notes: Optional[str] = None
     order_index: Optional[int] = None
+
+    @model_validator(mode="after")
+    def check_times(self) -> "ItineraryItemUpdate":
+        if self.start_time is not None and self.end_time is not None:
+            if self.start_time >= self.end_time:
+                raise ValueError("End time must be after start time")
+        return self
 
 
 class ItineraryItemReorder(BaseModel):

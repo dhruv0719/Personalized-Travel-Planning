@@ -23,6 +23,14 @@ def update_itinerary_item(
     if item.trip_stop.trip.user_id != str(user_id):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Ownership check failed")
 
+    new_date = data.date if data.date is not None else item.date
+    stop = item.trip_stop
+    if not (stop.arrival_date <= new_date <= stop.departure_date):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Activity date must be within stop dates: {stop.arrival_date} to {stop.departure_date}"
+        )
+
     update_data = data.model_dump(exclude_unset=True)
     for k, v in update_data.items():
         setattr(item, k, v)

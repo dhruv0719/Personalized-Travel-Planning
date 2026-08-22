@@ -26,6 +26,25 @@ def add_stop_to_trip(
     if trip.user_id != str(user_id):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Ownership check failed")
 
+    # Stop Outside Trip Boundary validation (1.2)
+    if not (trip.start_date <= data.arrival_date <= trip.end_date) or not (trip.start_date <= data.departure_date <= trip.end_date):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Stop dates must be within trip range: {trip.start_date} to {trip.end_date}"
+        )
+
+    # Overlapping City Stops validation (1.3)
+    # Day trips / transit stopovers (where arrival_date == departure_date) are allowed to overlap with other dates
+    for existing_stop in trip.stops:
+        if (existing_stop.arrival_date == existing_stop.departure_date or 
+            data.arrival_date == data.departure_date):
+            continue
+        if data.arrival_date < existing_stop.departure_date and existing_stop.arrival_date < data.departure_date:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=f"Stop dates overlap with existing stop: {existing_stop.city.name if existing_stop.city else 'City'} ({existing_stop.arrival_date} to {existing_stop.departure_date})"
+            )
+
     # Determine order index
     max_order = db.query(TripStop).filter(TripStop.trip_id == trip_id).count()
 
@@ -56,6 +75,30 @@ def update_stop(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Stop not found")
     if stop.trip.user_id != str(user_id):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Ownership check failed")
+
+    new_arrival = data.arrival_date if data.arrival_date is not None else stop.arrival_date
+    new_departure = data.departure_date if data.departure_date is not None else stop.departure_date
+
+    trip = stop.trip
+    # Stop Outside Trip Boundary validation (1.2)
+    if not (trip.start_date <= new_arrival <= trip.end_date) or not (trip.start_date <= new_departure <= trip.end_date):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Stop dates must be within trip range: {trip.start_date} to {trip.end_date}"
+        )
+
+    # Overlapping City Stops validation (1.3)
+    for existing_stop in trip.stops:
+        if existing_stop.id == stop_id:
+            continue
+        if (existing_stop.arrival_date == existing_stop.departure_date or 
+            new_arrival == new_departure):
+            continue
+        if new_arrival < existing_stop.departure_date and existing_stop.arrival_date < new_departure:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=f"Stop dates overlap with existing stop: {existing_stop.city.name if existing_stop.city else 'City'} ({existing_stop.arrival_date} to {existing_stop.departure_date})"
+            )
 
     update_data = data.model_dump(exclude_unset=True)
     for k, v in update_data.items():
@@ -115,6 +158,34 @@ def add_itinerary_item(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Stop not found")
     if stop.trip.user_id != str(user_id):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Ownership check failed")
+
+    # Date window validation (1.5)
+    if not (stop.arrival_date <= data.date <= stop.departure_date):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Activity date must be within stop dates: {stop.arrival_date} to {stop.departure_date}"
+        )
+
+    # Time overlap validation
+    if data.start_time and data.end_time:
+        if data.start_time >= data.end_time:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="End time must be after start time"
+            )
+        
+        from app.services.itinerary_service import ItineraryService
+        if ItineraryService.check_time_overlap(
+            db=db,
+            trip_id=stop.trip_id,
+            item_date=data.date,
+            start_time=data.start_time,
+            end_time=data.end_time
+        ):
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Time block is already scheduled with another activity."
+            )
 
     item = ItineraryItem(
         trip_stop_id=stop_id,
