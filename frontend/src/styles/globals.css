@@ -14,7 +14,7 @@ body {
   background-color: #000000;
   min-height: 100vh;
   font-family: var(--font-inter), 'Outfit', system-ui, -apple-system, sans-serif;
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.6;
   background-image: 
     radial-gradient(circle at 10% 15%, rgba(16, 185, 129, 0.09) 0%, transparent 45%),
@@ -312,6 +312,7 @@ body {
     rgba(245, 158, 11, 0.5)
   );
   -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
   animation: gradient-rotate 4s linear infinite;

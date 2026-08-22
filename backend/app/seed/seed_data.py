@@ -844,6 +844,56 @@ def seed_database():
 
             # Lisbon & Porto (Portugal)
             {"city": "Lisbon & Porto", "name": "Sintra Pena Palace & Cabo da Roca Coastal Drive", "category": "Sightseeing", "estimated_cost": 55.0, "duration_minutes": 300, "popularity_score": 97.0, "image_url": "https://images.unsplash.com/photo-1509822929063-6b6cfc9b42f2?w=800", "description": "Explore the romantic candy-colored palace and the westernmost point of continental Europe."},
+            {"city": "Lisbon & Porto", "name": "Porto Douro Valley Wine Tasting River Cruise", "category": "Food", "estimated_cost": 75.0, "duration_minutes": 360, "popularity_score": 96.0, "image_url": "https://images.unsplash.com/photo-1555881400-74d7acaacd8b?w=800", "description": "Sail past terraced vineyards on a traditional Rabelo boat with Port wine cellar tastings."},
+
+            # Florence (Italy)
+            {"city": "Florence", "name": "Uffizi Gallery Botticelli & Renaissance Masters", "category": "Culture", "estimated_cost": 48.0, "duration_minutes": 180, "popularity_score": 98.0, "image_url": "https://images.unsplash.com/photo-1543429776-2782fc8e1acd?w=800", "description": "Marvel at The Birth of Venus and Da Vinci masterworks with an art historian."},
+            {"city": "Florence", "name": "Brunelleschi Dome Climb & Tuscan Sunset Gelato Walk", "category": "Sightseeing", "estimated_cost": 35.0, "duration_minutes": 150, "popularity_score": 97.0, "image_url": "https://images.unsplash.com/photo-1543429776-2782fc8e1acd?w=800", "description": "Climb 463 stone steps to the Duomo cupola overlooking terracotta roofs."},
+
+            # London (United Kingdom)
+            {"city": "London", "name": "Tower of London & Crown Jewels Early VIP Entry", "category": "Culture", "estimated_cost": 45.0, "duration_minutes": 180, "popularity_score": 98.0, "image_url": "https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=800", "description": "Be the first inside to see the Koh-i-Noor diamond and meet the Yeoman Warders."},
+            {"city": "London", "name": "Westminster Abbey & Big Ben Historic Walking Tour", "category": "Sightseeing", "estimated_cost": 30.0, "duration_minutes": 150, "popularity_score": 96.0, "image_url": "https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=800", "description": "Explore royal coronation grounds, Parliament square, and historic London pubs."},
+
+            # Zurich & Lucerne (Switzerland)
+            {"city": "Zurich & Lucerne", "name": "Mount Pilatus Dragon Ride Aerial Cableway", "category": "Adventure", "estimated_cost": 85.0, "duration_minutes": 240, "popularity_score": 98.0, "image_url": "https://images.unsplash.com/photo-1515488764276-beab7607c1e6?w=800", "description": "Ride the world's steepest cogwheel railway and scenic panoramic gondola over Lake Lucerne."},
+
+            # Madrid (Spain)
+            {"city": "Madrid", "name": "Prado Museum & Royal Palace of Madrid VIP Guided Tour", "category": "Culture", "estimated_cost": 50.0, "duration_minutes": 210, "popularity_score": 97.0, "image_url": "https://images.unsplash.com/photo-1539037116277-4db20889f2d4?w=800", "description": "Velasquez and Goya masterpieces followed by the opulent 3,000-room royal palace chambers."},
+
+            # Amsterdam (Netherlands)
+            {"city": "Amsterdam", "name": "Canal Ring Evening Cruise with Dutch Artisanal Cheese", "category": "Food", "estimated_cost": 40.0, "duration_minutes": 120, "popularity_score": 97.0, "image_url": "https://images.unsplash.com/photo-1512470876302-972faa2aa9a4?w=800", "description": "Gliding under illuminated 17th-century canal bridges with craft Dutch beer and gouda."},
+
+            # Vienna (Austria)
+            {"city": "Vienna", "name": "Schönbrunn Palace Grand Imperial Apartments Tour", "category": "Sightseeing", "estimated_cost": 42.0, "duration_minutes": 180, "popularity_score": 97.0, "image_url": "https://images.unsplash.com/photo-1516550893923-42d28e5677af?w=800", "description": "Habsburg summer palace with lavish Rococo state rooms and hilltop Gloriette vistas."},
+
+            # Prague (Czech Republic)
+            {"city": "Prague", "name": "Prague Castle Complex & St. Vitus Gothic Cathedral", "category": "Sightseeing", "estimated_cost": 30.0, "duration_minutes": 180, "popularity_score": 98.0, "image_url": "https://images.unsplash.com/photo-1541849546-216549ae216d?w=800", "description": "Walk the ancient Golden Lane and cross the historic 14th-century Charles Bridge at sunset."},
+
+            # Reykjavik (Iceland)
+            {"city": "Reykjavik", "name": "Golden Circle Geysir, Gullfoss & Thingvellir Rift", "category": "Nature", "estimated_cost": 95.0, "duration_minutes": 420, "popularity_score": 99.0, "image_url": "https://images.unsplash.com/photo-1504893524553-b855bce32c67?w=800", "description": "Walk between North American and Eurasian tectonic plates and see erupting geysers."},
+            {"city": "Reykjavik", "name": "Blue Lagoon Geothermal Mineral Baths & Silica Mud", "category": "Adventure", "estimated_cost": 110.0, "duration_minutes": 240, "popularity_score": 98.0, "image_url": "https://images.unsplash.com/photo-1504893524553-b855bce32c67?w=800", "description": "Relax in milky blue warm geothermal seawater surrounded by volcanic lava fields."},
+
+            # Oslo & Bergen (Norway)
+            {"city": "Oslo & Bergen", "name": "Sognefjord Cruise & Flåm Mountain Railway", "category": "Nature", "estimated_cost": 130.0, "duration_minutes": 480, "popularity_score": 99.0, "image_url": "https://images.unsplash.com/photo-1513519245088-0e12902e5a38?w=800", "description": "Sail Norway's deepest fiord and ascend 2,800 feet on the world's most scenic steep railway."},
+
+            # Amritsar (Punjab)
+            {"city": "Amritsar", "name": "Golden Temple Sunrise Darshan & Community Langar", "category": "Culture", "estimated_cost": 10.0, "duration_minutes": 180, "popularity_score": 99.0, "image_url": "https://images.unsplash.com/photo-1588096344356-9b44917a14e2?w=800", "description": "Gleaming golden sanctum reflection in the holy Amrit Sarovar lake and free meal kitchen."},
+            {"city": "Amritsar", "name": "Wagah Border Sunset Beating Retreat Ceremony", "category": "Sightseeing", "estimated_cost": 15.0, "duration_minutes": 180, "popularity_score": 97.0, "image_url": "https://images.unsplash.com/photo-1588096344356-9b44917a14e2?w=800", "description": "High-energy military drill, patriotic flag-lowering parade, and border fanfare."},
+
+            # Darjeeling (West Bengal)
+            {"city": "Darjeeling", "name": "Tiger Hill Kanchenjunga Sunrise & Batasia Loop", "category": "Nature", "estimated_cost": 20.0, "duration_minutes": 210, "popularity_score": 97.0, "image_url": "https://images.unsplash.com/photo-1544735716-392fe2489ffa?w=800", "description": "Dawn light turning snow on the world's 3rd highest peak pink, and UNESCO toy train ride."},
+
+            # Puducherry
+            {"city": "Puducherry", "name": "French Quarter Heritage Cycling & Auroville Tour", "category": "Culture", "estimated_cost": 22.0, "duration_minutes": 240, "popularity_score": 95.0, "image_url": "https://images.unsplash.com/photo-1582510003544-4d00b7f74220?w=800", "description": "Ride past yellow colonial villas, promenade beach, and visit the golden dome Matrimandir."},
+
+            # Shillong & Cherrapunji (Meghalaya)
+            {"city": "Shillong & Cherrapunji", "name": "Double Decker Living Root Bridge Rainforest Trek", "category": "Adventure", "estimated_cost": 35.0, "duration_minutes": 420, "popularity_score": 99.0, "image_url": "https://images.unsplash.com/photo-1609137144813-7d9921338f24?w=800", "description": "Hike through tropical valleys to bio-engineered living tree root bridges over turquoise rivers."},
+
+            # Hampi (Karnataka)
+            {"city": "Hampi", "name": "Virupaksha Temple, Stone Chariot & Coracle River Boat", "category": "Sightseeing", "estimated_cost": 25.0, "duration_minutes": 240, "popularity_score": 98.0, "image_url": "https://images.unsplash.com/photo-1600100397608-f010e421e4a4?w=800", "description": "Explore ancient Vijayanagara boulder ruins, carved stone chariot, and circular river boats."},
+
+            # Shimla (Himachal Pradesh)
+            {"city": "Shimla", "name": "Jakhoo Hill Cable Car & Ridge Heritage Mall Stroll", "category": "Sightseeing", "estimated_cost": 20.0, "duration_minutes": 180, "popularity_score": 94.0, "image_url": "https://images.unsplash.com/photo-1588096344356-9b44917a14e2?w=800", "description": "Ropeway ride to the 108ft giant Hanuman statue and colonial Christ Church on the Ridge."},
 
             # Tokyo (Japan)
             {"city": "Tokyo", "name": "Shinjuku Neon Alleyways & Izakaya Night Walk", "category": "Food", "estimated_cost": 55.0, "duration_minutes": 180, "popularity_score": 96.0, "image_url": "https://images.unsplash.com/photo-1503899036084-c55cdd92da26?w=800", "description": "Explore the vibrant alleyways of Kabukicho and Golden Gai with a local Tokyo insider."},
@@ -858,24 +908,72 @@ def seed_database():
             # Singapore
             {"city": "Singapore", "name": "Gardens by the Bay Cloud Forest & Supertree Light Show", "category": "Sightseeing", "estimated_cost": 35.0, "duration_minutes": 180, "popularity_score": 98.0, "image_url": "https://images.unsplash.com/photo-1525625293386-3f8f99389edd?w=800", "description": "Indoor 35-meter waterfall dome and night synchronization light and music extravaganza."},
 
+            # Bangkok (Thailand)
+            {"city": "Bangkok", "name": "Grand Palace & Wat Arun Sunset Longtail Boat Cruise", "category": "Culture", "estimated_cost": 40.0, "duration_minutes": 240, "popularity_score": 98.0, "image_url": "https://images.unsplash.com/photo-1508009603885-50cf7c579365?w=800", "description": "Emerald Buddha temple followed by traditional wooden longtail boat along Chao Phraya river."},
+
             # Phuket (Thailand)
             {"city": "Phuket", "name": "Phi Phi Islands Speedboat & Maya Bay Snorkeling", "category": "Adventure", "estimated_cost": 70.0, "duration_minutes": 480, "popularity_score": 98.0, "image_url": "https://images.unsplash.com/photo-1589394815804-964ed0be2eb5?w=800", "description": "Speedboat to world-famous Maya Bay lagoon, Monkey Beach, and turquoise coral reefs."},
 
+            # Kuala Lumpur (Malaysia)
+            {"city": "Kuala Lumpur", "name": "Petronas Twin Towers Skybridge & Batu Caves Rainbow Stairway", "category": "Sightseeing", "estimated_cost": 32.0, "duration_minutes": 240, "popularity_score": 97.0, "image_url": "https://images.unsplash.com/photo-1596422846543-75c6fc197f07?w=800", "description": "Walk the 41st floor double-decker skybridge and climb 272 colorful limestone cave steps."},
+
+            # Seoul (South Korea)
+            {"city": "Seoul", "name": "Gyeongbokgung Palace Royal Hanbok Experience & Bukchon Village", "category": "Culture", "estimated_cost": 28.0, "duration_minutes": 210, "popularity_score": 98.0, "image_url": "https://images.unsplash.com/photo-1538485399081-7191377e8241?w=800", "description": "Dress in traditional silk Hanbok for free VIP palace entry and walk historic hanok alleys."},
+
+            # Maldives
+            {"city": "Maldives", "name": "Overwater Coral Reef Manta Ray Snorkeling & Sunset Cruise", "category": "Adventure", "estimated_cost": 95.0, "duration_minutes": 180, "popularity_score": 99.0, "image_url": "https://images.unsplash.com/photo-1514282401047-d79a71a590e8?w=800", "description": "Swim alongside wild manta rays and sea turtles over pristine turquoise coral gardens."},
+
+            # Hanoi (Vietnam)
+            {"city": "Hanoi", "name": "Ha Long Bay Luxury Day Cruise & Hidden Cave Kayak", "category": "Nature", "estimated_cost": 65.0, "duration_minutes": 480, "popularity_score": 98.0, "image_url": "https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=800", "description": "Cruise emerald waters past 1,600 limestone karst islands and paddle through water caves."},
+
+            # New York (USA)
+            {"city": "New York", "name": "Summit One Vanderbilt Glass Skydeck", "category": "Sightseeing", "estimated_cost": 48.0, "duration_minutes": 120, "popularity_score": 98.0, "image_url": "https://images.unsplash.com/photo-1496442226666-8d4d0e62e6e9?w=800", "description": "Mirrored sky deck blending immersive art and breathtaking unobstructed Empire State views."},
+
+            # San Francisco (USA)
+            {"city": "San Francisco", "name": "Golden Gate Bridge Electric Bike Tour & Sausalito Ferry", "category": "Adventure", "estimated_cost": 45.0, "duration_minutes": 240, "popularity_score": 97.0, "image_url": "https://images.unsplash.com/photo-1501594907352-04cda38ebc29?w=800", "description": "Cycle across the iconic red suspension bridge to seaside artisan town Sausalito."},
+
+            # Los Angeles & Las Vegas (USA)
+            {"city": "Los Angeles & Las Vegas", "name": "Grand Canyon West Rim Helicopter Landing & Vegas Strip Flight", "category": "Adventure", "estimated_cost": 290.0, "duration_minutes": 300, "popularity_score": 99.0, "image_url": "https://images.unsplash.com/photo-1581351721010-8cf859cb14a4?w=800", "description": "Fly 3,500 feet into the canyon floor with champagne and glide over illuminated Vegas neon."},
+
+            # Hawaii (USA)
+            {"city": "Hawaii", "name": "Maui Road to Hana Waterfalls & Black Sand Beach Tour", "category": "Nature", "estimated_cost": 95.0, "duration_minutes": 480, "popularity_score": 98.0, "image_url": "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800", "description": "620 curves through lush bamboo rainforests, lava tubes, and coastal blowholes."},
+
+            # Banff (Canada)
+            {"city": "Banff", "name": "Lake Louise & Moraine Lake Turquoise Canoe Adventure", "category": "Nature", "estimated_cost": 75.0, "duration_minutes": 240, "popularity_score": 99.0, "image_url": "https://images.unsplash.com/photo-1503614472-8c93d56e92ce?w=800", "description": "Paddle wooden canoes on glacier-fed neon turquoise lakes framed by Ten Peaks."},
+
+            # Toronto & Vancouver (Canada)
+            {"city": "Toronto & Vancouver", "name": "Capilano Suspension Bridge Treetops & Granville Island Food", "category": "Adventure", "estimated_cost": 55.0, "duration_minutes": 240, "popularity_score": 96.0, "image_url": "https://images.unsplash.com/photo-1506146332389-18140dc7b2fb?w=800", "description": "Walk 230 feet above the roaring river among 250-year-old coastal Douglas firs."},
+
+            # Rio de Janeiro (Brazil)
+            {"city": "Rio de Janeiro", "name": "Christ the Redeemer Corcovado Cog Train & Sugarloaf Cable Car", "category": "Sightseeing", "estimated_cost": 65.0, "duration_minutes": 300, "popularity_score": 99.0, "image_url": "https://images.unsplash.com/photo-1483729558449-99ef09a8c325?w=800", "description": "Visit the 98-foot Art Deco wonder atop Corcovado mountain and glass cable car to Sugarloaf."},
+
+            # Cusco & Machu Picchu (Peru)
+            {"city": "Cusco & Machu Picchu", "name": "Machu Picchu Lost Inca Citadel Guided Sunrise", "category": "Sightseeing", "estimated_cost": 130.0, "duration_minutes": 360, "popularity_score": 99.0, "image_url": "https://images.unsplash.com/photo-1526392060635-9d6019884377?w=800", "description": "Scenic Vistadome train and private guided tour of the iconic mountaintop Inca stone terraces."},
+
             # Dubai (UAE)
             {"city": "Dubai", "name": "Burj Khalifa Level 148 Sky & Desert Dune Safari", "category": "Sightseeing", "estimated_cost": 120.0, "duration_minutes": 360, "popularity_score": 97.0, "image_url": "https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=800", "description": "Observation deck entry followed by 4x4 dune bashing, falconry, and VIP Arabian BBQ camp."},
+
+            # Cairo (Egypt)
+            {"city": "Cairo", "name": "Great Pyramids of Giza & Sphinx Private Sunset Camel Safari", "category": "Sightseeing", "estimated_cost": 45.0, "duration_minutes": 240, "popularity_score": 99.0, "image_url": "https://images.unsplash.com/photo-1572252009286-268acec5ca0a?w=800", "description": "Camel trek across the desert dunes with unobstructed panoramic views of all 3 Giza pyramids."},
 
             # Istanbul & Cappadocia (Turkey)
             {"city": "Istanbul & Cappadocia", "name": "Cappadocia Sunrise Hot Air Balloon Flight", "category": "Adventure", "estimated_cost": 160.0, "duration_minutes": 180, "popularity_score": 99.0, "image_url": "https://images.unsplash.com/photo-1524231757912-21f4fe3a7200?w=800", "description": "Float gently at sunrise over fairy chimneys, cave dwellings, and volcanic rock valleys."},
             {"city": "Istanbul & Cappadocia", "name": "Hagia Sophia & Bosphorus Sunset Cruise", "category": "Sightseeing", "estimated_cost": 40.0, "duration_minutes": 240, "popularity_score": 97.0, "image_url": "https://images.unsplash.com/photo-1524231757912-21f4fe3a7200?w=800", "description": "Tour the 1,500-year-old architectural masterpiece and cruise between Europe and Asia continents."},
 
-            # Cusco & Machu Picchu (Peru)
-            {"city": "Cusco & Machu Picchu", "name": "Machu Picchu Lost Inca Citadel Guided Sunrise", "category": "Sightseeing", "estimated_cost": 130.0, "duration_minutes": 360, "popularity_score": 99.0, "image_url": "https://images.unsplash.com/photo-1526392060635-9d6019884377?w=800", "description": "Scenic Vistadome train and private guided tour of the iconic mountaintop Inca stone terraces."},
+            # Cape Town (South Africa)
+            {"city": "Cape Town", "name": "Table Mountain Rotating Cableway & Cape Point Penguins", "category": "Nature", "estimated_cost": 65.0, "duration_minutes": 360, "popularity_score": 98.0, "image_url": "https://images.unsplash.com/photo-1580618672591-eb180b1a973f?w=800", "description": "Ascend the iconic flat-top mountain and visit the African penguin colony at Boulders Beach."},
 
-            # New York (USA)
-            {"city": "New York", "name": "Summit One Vanderbilt Glass Skydeck", "category": "Sightseeing", "estimated_cost": 48.0, "duration_minutes": 120, "popularity_score": 98.0, "image_url": "https://images.unsplash.com/photo-1496442226666-8d4d0e62e6e9?w=800", "description": "Mirrored sky deck blending immersive art and breathtaking unobstructed Empire State views."},
+            # Marrakech (Morocco)
+            {"city": "Marrakech", "name": "Jardin Majorelle, Bahia Palace & Medina Food Tasting", "category": "Culture", "estimated_cost": 40.0, "duration_minutes": 240, "popularity_score": 97.0, "image_url": "https://images.unsplash.com/photo-1597212618440-806262de4f6b?w=800", "description": "Yves Saint Laurent blue botanical garden, Moorish palaces, and hot pastilla pastries."},
 
             # Sydney (Australia)
-            {"city": "Sydney", "name": "Sydney Harbour Bridge Dawn Climb", "category": "Adventure", "estimated_cost": 180.0, "duration_minutes": 210, "popularity_score": 99.0, "image_url": "https://images.unsplash.com/photo-1506973035872-a4ec16b8e8d9?w=800", "description": "Scale the iconic steel arches 134 meters above the water as dawn breaks over the Opera House."}
+            {"city": "Sydney", "name": "Sydney Harbour Bridge Dawn Climb", "category": "Adventure", "estimated_cost": 180.0, "duration_minutes": 210, "popularity_score": 99.0, "image_url": "https://images.unsplash.com/photo-1506973035872-a4ec16b8e8d9?w=800", "description": "Scale the iconic steel arches 134 meters above the water as dawn breaks over the Opera House."},
+
+            # Queenstown (New Zealand)
+            {"city": "Queenstown", "name": "Milford Sound Fiord Cruise & Scenic Glacier Flight", "category": "Nature", "estimated_cost": 210.0, "duration_minutes": 360, "popularity_score": 99.0, "image_url": "https://images.unsplash.com/photo-1589802829985-817e51171b92?w=800", "description": "Cruise directly beneath Stirling Falls and Mitre Peak in the world's 8th natural wonder."},
+
+            # Auckland & Rotorua (New Zealand)
+            {"city": "Auckland & Rotorua", "name": "Hobbiton Movie Set Tour & Te Puia Geothermal Geysers", "category": "Sightseeing", "estimated_cost": 95.0, "duration_minutes": 360, "popularity_score": 98.0, "image_url": "https://images.unsplash.com/photo-1507699622108-4be3abd695ad?w=800", "description": "Walk among 44 hobbit holes in the lush Shire followed by boiling mud pools and Pohutu geyser."}
         ]
 
         for act in activities_data:
@@ -948,7 +1046,7 @@ def seed_database():
                 s3 = TripStop(trip_id=t1.id, city_id=udaipur_id, arrival_date=today + timedelta(days=10), departure_date=today + timedelta(days=13), order_index=3, budget=650.0, notes="Lake view hotel room")
                 db.add(s3)
                 db.flush()
-                db.add(ItineraryItem(trip_stop_id=s3.id, item_type="activity", title="City Palace & Lake Pichola Sunset Boat Cruise", date=today + timedelta(days=11), start_time=time(15, 30), end_time=time(18, 30), estimated_cost=32.0, order_index=1))
+                db.add(ItineraryItem(trip_stop_id=s3.id, item_type="activity", title="City Palace & Lake Pichola Sunset Boat Cruise", date=today + timedelta(days=11), start_time=time(16, 0), end_time=time(19, 0), estimated_cost=32.0, order_index=1))
                 db.add(ItineraryItem(trip_stop_id=s3.id, item_type="activity", title="Bagore Ki Haveli Dharohar Dance Performance", date=today + timedelta(days=11), start_time=time(19, 0), end_time=time(20, 30), estimated_cost=15.0, order_index=2))
 
             # Categorized Expenses for Trip 1
@@ -1009,44 +1107,81 @@ def seed_database():
             db.add(TripExpense(trip_id=t2.id, category="Accommodation", description="Boutique Hotels & Swiss Alpine Chalet", amount=1450.0, expense_date=today + timedelta(days=25)))
             db.add(TripExpense(trip_id=t2.id, category="Food", description="French Bistros, Swiss Fondue & Roman Trattorias", amount=580.0, expense_date=today + timedelta(days=26)))
             db.add(TripExpense(trip_id=t2.id, category="Activities", description="Cableway, Museums & Arena Floor Tickets", amount=585.0, expense_date=today + timedelta(days=26)))
-
             db.add(TripShare(trip_id=t2.id, share_token="europe-vip-2026", is_active=True))
             db.commit()
             print("[SUCCESS] Seeded European Grand Tour Trip")
 
-        # 5. Seed Community Hub Posts with authentic stories & traveler insights
+        # 5. Rich Community Travel Stories
         community_posts_data = [
             {
                 "user_id": demo_user_id,
-                "title": "Secret Sunset Spot in Oia, Santorini Without the Crowds",
-                "content": "Most tourists crowd around the Oia Castle ruins, but if you walk down toward the windmills and turn left behind the old cliffside church, there is a secluded stone terrace with direct unobstructed golden hour views and zero crowds! Bring local Greek wine.",
+                "title": "Secret Sunset Spot in Oia, Santorini without the crowds",
+                "content": "Skip the main castle ruins where thousands pack like sardines! Instead, take the quiet cobblestone path down towards Ammoudi Bay near the old windmill 45 minutes before golden hour. You will have panoramic views of the caldera in total serenity.",
                 "image_url": "https://images.unsplash.com/photo-1570077188670-e3a8d69ac5ff?w=800",
-                "likes_count": 48,
-                "tags": "Santorini,Greece,Sunset,HiddenGems"
+                "likes_count": 142
             },
             {
                 "user_id": demo_user_id,
                 "title": "Why Visiting the White Desert in Rann of Kutch during Full Moon is Magical",
                 "content": "The salt plains reflect the moonlight so intensely that the entire earth glows like silver snow. Make sure to stay inside the tent city during Rann Utsav for the folk music and hot Kutchi kadhi.",
                 "image_url": "https://images.unsplash.com/photo-1609137144813-7d9921338f24?w=800",
-                "likes_count": 76,
-                "tags": "India,Gujarat,Kutch,DesertSafari"
+                "likes_count": 98
             },
             {
                 "user_id": demo_user_id,
                 "title": "How to do 48 Hours in Tokyo on a Smart Budget",
                 "content": "Use the 72-Hour Tokyo Subway Pass ($11), eat at Tsukiji outer market for breakfast ($8), and don't miss the free panoramic observation deck at Tokyo Metropolitan Government Building instead of paying $30 for SkyTree.",
                 "image_url": "https://images.unsplash.com/photo-1503899036084-c55cdd92da26?w=800",
-                "likes_count": 92,
-                "tags": "Tokyo,Japan,BudgetTravel,SmartTips"
+                "likes_count": 185
             },
             {
                 "user_id": demo_user_id,
                 "title": "Glacier Express Train in Switzerland: Left or Right Side Window?",
                 "content": "Pro-tip: Sit on the right-hand side when traveling from Zermatt to St. Moritz! You get the iconic view crossing the Landwasser Viaduct curve over the gorge perfectly centered in your panoramic window.",
                 "image_url": "https://images.unsplash.com/photo-1530122037265-a5f1f91d3b99?w=800",
-                "likes_count": 64,
-                "tags": "Switzerland,Alps,GlacierExpress,ScenicRail"
+                "likes_count": 124
+            },
+            {
+                "user_id": demo_user_id,
+                "title": "Hidden Rooftop Cafe overlooking the Taj Mahal at Sunset",
+                "content": "Visit Saniya Palace rooftop in Taj Ganj right as dusk falls. For the price of a cup of masala chai, you get an uninterrupted, peaceful perspective of the monument changing from golden orange to deep violet.",
+                "image_url": "https://images.unsplash.com/photo-1564507592333-c60657eea523?w=800",
+                "likes_count": 210
+            },
+            {
+                "user_id": demo_user_id,
+                "title": "Chasing the Northern Lights in Reykjavik: My 5 Golden Rules",
+                "content": "1. Check the aurora forecast cloud cover map religiously. 2. Rent a 4x4 and drive past Thingvellir away from city glow. 3. Use manual camera settings (ISO 1600, 4-second exposure, f/2.8). It was the most magical night of my life!",
+                "image_url": "https://images.unsplash.com/photo-1504893524553-b855bce32c67?w=800",
+                "likes_count": 178
+            },
+            {
+                "user_id": demo_user_id,
+                "title": "Backpacking through Meghalaya: The Double Decker Living Root Bridges",
+                "content": "The 3,500 stone steps down to Nongriat village are steep, but crossing a 250-year-old bio-engineered bridge woven from living rubber fig roots over emerald swimming lagoons feels like entering Pandora from Avatar.",
+                "image_url": "https://images.unsplash.com/photo-1609137144813-7d9921338f24?w=800",
+                "likes_count": 163
+            },
+            {
+                "user_id": demo_user_id,
+                "title": "Top 3 Gelato Shops in Florence Ranked by a Local Chef",
+                "content": "Skip the piled-high artificial gelato in tourist squares! Head straight to Gelateria dei Neri (get the dark chocolate and salted caramel) and Perche No! (for the honey and cardamom). You will never look at ice cream the same way.",
+                "image_url": "https://images.unsplash.com/photo-1543429776-2782fc8e1acd?w=800",
+                "likes_count": 119
+            },
+            {
+                "user_id": demo_user_id,
+                "title": "Floating in a Hot Air Balloon over Cappadocia at Dawn",
+                "content": "Waking up at 4:30 AM is totally worth it when over 100 colorful balloons lift into the crisp morning sky over honeycomb valleys and fairy chimneys in Göreme. An absolute bucket-list experience!",
+                "image_url": "https://images.unsplash.com/photo-1524231757912-21f4fe3a7200?w=800",
+                "likes_count": 256
+            },
+            {
+                "user_id": demo_user_id,
+                "title": "Kayaking through Ha Long Bay Emerald Caves in Vietnam",
+                "content": "Paddling silently into the dark arched caves and emerging into secluded lagoons surrounded by sheer vertical limestone cliffs alive with monkeys was unforgettable. Don't forget a waterproof dry bag!",
+                "image_url": "https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=800",
+                "likes_count": 137
             }
         ]
 
@@ -1061,9 +1196,13 @@ def seed_database():
                     likes_count=p_data["likes_count"]
                 )
                 db.add(post)
+            else:
+                existing_post.content = p_data["content"]
+                existing_post.image_url = p_data["image_url"]
+                existing_post.likes_count = p_data["likes_count"]
 
         db.commit()
-        print(f"[SUCCESS] Seeded {len(community_posts_data)} Community Stories")
+        print(f"[SUCCESS] Seeded/Verified {len(community_posts_data)} Community Stories")
         print("[ALL COMPLETE] Database fully seeded with rich large-scale travel dataset!")
 
     except Exception as e:
