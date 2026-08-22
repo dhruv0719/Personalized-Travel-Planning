@@ -25,7 +25,7 @@ def list_cities(
 ):
     query = db.query(City)
 
-    if region and region != "all":
+    if region and region.lower() not in ("all", "undefined", "null", ""):
         query = query.filter(City.region.ilike(f"%{escape_like(region.strip())}%", escape="\\"))
 
     if sort_by == "popularity":
@@ -40,7 +40,7 @@ def list_cities(
     cities = query.all()
 
     # Robust Unicode, Non-ASCII & Wildcard Unaccent Matching (Edge Cases 5.1 & 5.2)
-    if search:
+    if search and search.lower() not in ("undefined", "null", ""):
         search_norm = unaccent(search).lower().strip()
         filtered = []
         for city in cities:
@@ -51,7 +51,7 @@ def list_cities(
                 filtered.append(city)
         cities = filtered
 
-    if country:
+    if country and country.lower() not in ("all", "undefined", "null", ""):
         country_norm = unaccent(country).lower().strip()
         cities = [c for c in cities if country_norm in unaccent(c.country or "").lower()]
 

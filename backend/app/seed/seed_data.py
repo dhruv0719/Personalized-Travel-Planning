@@ -316,6 +316,24 @@ def seed_database():
                 "popularity_score": 99.0
             },
             {
+                "name": "Nice & French Riviera",
+                "country": "France",
+                "region": "Europe",
+                "description": "Azure waters along the Promenade des Anglais, luxury yachts in Cannes & Monaco, and sun-drenched Mediterranean beaches.",
+                "image_url": "https://images.unsplash.com/photo-1533105079780-92b9be482077?w=800&auto=format&fit=crop&q=80",
+                "cost_index": 82.0,
+                "popularity_score": 96.0
+            },
+            {
+                "name": "Lyon",
+                "country": "France",
+                "region": "Europe",
+                "description": "Gastronomic capital of France with UNESCO Renaissance Old Town (Vieux Lyon), secret traboule passageways, and gourmet bouchons.",
+                "image_url": "https://images.unsplash.com/photo-1524397031866-50854483a992?w=800&auto=format&fit=crop&q=80",
+                "cost_index": 70.0,
+                "popularity_score": 94.0
+            },
+            {
                 "name": "Rome",
                 "country": "Italy",
                 "region": "Europe",
@@ -341,6 +359,24 @@ def seed_database():
                 "image_url": "https://images.unsplash.com/photo-1543429776-2782fc8e1acd?w=800&auto=format&fit=crop&q=80",
                 "cost_index": 72.0,
                 "popularity_score": 95.0
+            },
+            {
+                "name": "Milan & Lake Como",
+                "country": "Italy",
+                "region": "Europe",
+                "description": "Global fashion capital: grand gothic Duomo di Milano, Galleria Vittorio Emanuele II, and breathtaking Lake Como villas.",
+                "image_url": "https://images.unsplash.com/photo-1513581166391-887a96ddeafd?w=800&auto=format&fit=crop&q=80",
+                "cost_index": 78.0,
+                "popularity_score": 96.0
+            },
+            {
+                "name": "Amalfi Coast & Capri",
+                "country": "Italy",
+                "region": "Europe",
+                "description": "Dramatic cliffside villages like Positano, pastel houses tumbling into the Tyrrhenian Sea, and luxury boat tours around Capri.",
+                "image_url": "https://images.unsplash.com/photo-1533105079780-92b9be482077?w=800&auto=format&fit=crop&q=80",
+                "cost_index": 85.0,
+                "popularity_score": 98.0
             },
             {
                 "name": "Swiss Alps",
@@ -370,6 +406,15 @@ def seed_database():
                 "popularity_score": 97.0
             },
             {
+                "name": "Athens & Acropolis",
+                "country": "Greece",
+                "region": "Europe",
+                "description": "Birthplace of democracy: hilltop Parthenon temple, Plaka heritage tavernas, and ancient Agora ruins.",
+                "image_url": "https://images.unsplash.com/photo-1555993539-1732b0258235?w=800&auto=format&fit=crop&q=80",
+                "cost_index": 62.0,
+                "popularity_score": 96.0
+            },
+            {
                 "name": "Barcelona",
                 "country": "Spain",
                 "region": "Europe",
@@ -388,6 +433,15 @@ def seed_database():
                 "popularity_score": 94.0
             },
             {
+                "name": "Seville & Andalusia",
+                "country": "Spain",
+                "region": "Europe",
+                "description": "Heart of passionate Flamenco: stunning Moorish Alcázar palace, Plaza de España, and orange blossom scented plazas.",
+                "image_url": "https://images.unsplash.com/photo-1558642452-9d2a7deb7f62?w=800&auto=format&fit=crop&q=80",
+                "cost_index": 60.0,
+                "popularity_score": 95.0
+            },
+            {
                 "name": "London",
                 "country": "United Kingdom",
                 "region": "Europe",
@@ -395,6 +449,15 @@ def seed_database():
                 "image_url": "https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=800&auto=format&fit=crop&q=80",
                 "cost_index": 88.0,
                 "popularity_score": 98.0
+            },
+            {
+                "name": "Edinburgh",
+                "country": "United Kingdom",
+                "region": "Europe",
+                "description": "Scotland's majestic capital: volcanic Edinburgh Castle, Royal Mile cobblestones, Arthur's Seat hike, and ghost history.",
+                "image_url": "https://images.unsplash.com/photo-1506377247377-2a5b3b417ebb?w=800&auto=format&fit=crop&q=80",
+                "cost_index": 76.0,
+                "popularity_score": 96.0
             },
             {
                 "name": "Amsterdam",
@@ -489,6 +552,15 @@ def seed_database():
                 "popularity_score": 97.0
             },
             {
+                "name": "Osaka & Nara",
+                "country": "Japan",
+                "region": "Asia",
+                "description": "Japan's food kitchen: Dotonbori neon street food alleys, majestic Osaka Castle, and friendly bowing deer of Nara Park.",
+                "image_url": "https://images.unsplash.com/photo-1590253287710-72b75752a705?w=800&auto=format&fit=crop&q=80",
+                "cost_index": 72.0,
+                "popularity_score": 96.0
+            },
+            {
                 "name": "Bali",
                 "country": "Indonesia",
                 "region": "Asia",
@@ -496,6 +568,15 @@ def seed_database():
                 "image_url": "https://images.unsplash.com/photo-1537996194471-e657df975ab4?w=800&auto=format&fit=crop&q=80",
                 "cost_index": 40.0,
                 "popularity_score": 96.0
+            },
+            {
+                "name": "Ubud & Nusa Penida",
+                "country": "Indonesia",
+                "region": "Asia",
+                "description": "Cultural jungle sanctuary of monkey forests, Tegallalang rice terraces, and dramatic T-Rex coastal cliffs at Kelingking Beach.",
+                "image_url": "https://images.unsplash.com/photo-1518548419970-58e3b4079ab2?w=800&auto=format&fit=crop&q=80",
+                "cost_index": 38.0,
+                "popularity_score": 95.0
             },
             {
                 "name": "Singapore",
@@ -525,6 +606,15 @@ def seed_database():
                 "popularity_score": 96.0
             },
             {
+                "name": "Chiang Mai",
+                "country": "Thailand",
+                "region": "Asia",
+                "description": "Northern mountain cultural jewel: ethical elephant sanctuaries, Doi Suthep gold temple, and lively night bazaar markets.",
+                "image_url": "https://images.unsplash.com/photo-1512553353614-82a7370096dc?w=800&auto=format&fit=crop&q=80",
+                "cost_index": 35.0,
+                "popularity_score": 94.0
+            },
+            {
                 "name": "Kuala Lumpur",
                 "country": "Malaysia",
                 "region": "Asia",
@@ -543,6 +633,15 @@ def seed_database():
                 "popularity_score": 94.0
             },
             {
+                "name": "Busan & Jeju Island",
+                "country": "South Korea",
+                "region": "Asia",
+                "description": "Coastal Haeundae beach, vibrant Jagalchi fish market, Gamcheon Culture Village, and volcanic crater hiking on Jeju Island.",
+                "image_url": "https://images.unsplash.com/photo-1583248369069-9d91f1640fe6?w=800&auto=format&fit=crop&q=80",
+                "cost_index": 60.0,
+                "popularity_score": 93.0
+            },
+            {
                 "name": "Maldives",
                 "country": "Maldives",
                 "region": "Asia",
@@ -552,13 +651,22 @@ def seed_database():
                 "popularity_score": 98.0
             },
             {
-                "name": "Hanoi",
+                "name": "Hanoi & Ha Long Bay",
                 "country": "Vietnam",
                 "region": "Asia",
-                "description": "Charming centuries-old architecture, rich Southeast Asian culture, famous egg coffee, and gateway to scenic Ha Long Bay.",
+                "description": "Charming centuries-old architecture, famous egg coffee, and overnight luxury cruises among thousands of limestone karsts.",
                 "image_url": "https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=800&auto=format&fit=crop&q=80",
-                "cost_index": 32.0,
-                "popularity_score": 92.0
+                "cost_index": 34.0,
+                "popularity_score": 94.0
+            },
+            {
+                "name": "Da Nang & Hoi An",
+                "country": "Vietnam",
+                "region": "Asia",
+                "description": "Famous Golden Hands Bridge on Ba Na Hills, lantern-lit UNESCO ancient river town of Hoi An, and tropical white sand beaches.",
+                "image_url": "https://images.unsplash.com/photo-1559592413-7cec4d0cae2b?w=800&auto=format&fit=crop&q=80",
+                "cost_index": 30.0,
+                "popularity_score": 95.0
             },
 
             # --- AMERICAS DESTINATIONS ---
@@ -590,6 +698,15 @@ def seed_database():
                 "popularity_score": 95.0
             },
             {
+                "name": "Miami & South Beach",
+                "country": "United States",
+                "region": "North America",
+                "description": "Pastel Art Deco architecture, Ocean Drive nightlife, Wynwood art murals, Biscayne Bay boat cruises, and Latin rhythms.",
+                "image_url": "https://images.unsplash.com/photo-1506953823976-52e1fdc0149a?w=800&auto=format&fit=crop&q=80",
+                "cost_index": 86.0,
+                "popularity_score": 95.0
+            },
+            {
                 "name": "Hawaii",
                 "country": "United States",
                 "region": "North America",
@@ -599,7 +716,7 @@ def seed_database():
                 "popularity_score": 96.0
             },
             {
-                "name": "Banff",
+                "name": "Banff & Rocky Mountains",
                 "country": "Canada",
                 "region": "North America",
                 "description": "Canadian Rocky Mountain wonderland: turquoise Lake Louise, Moraine Lake, icefields parkway, and hot springs.",
@@ -608,13 +725,13 @@ def seed_database():
                 "popularity_score": 95.0
             },
             {
-                "name": "Toronto & Vancouver",
+                "name": "Vancouver & Whistler",
                 "country": "Canada",
                 "region": "North America",
-                "description": "Iconic CN Tower, Niagara Falls day trips, Stanley Park seawall bike trails, and coastal Pacific rainforests.",
-                "image_url": "https://images.unsplash.com/photo-1506146332389-18140dc7b2fb?w=800&auto=format&fit=crop&q=80",
+                "description": "Pacific coastal rainforests, Stanley Park seawall cycling, Capilano suspension bridge, and world-class Whistler ski resort.",
+                "image_url": "https://images.unsplash.com/photo-1559511260-66a65e09b2ee?w=800&auto=format&fit=crop&q=80",
                 "cost_index": 80.0,
-                "popularity_score": 94.0
+                "popularity_score": 95.0
             },
             {
                 "name": "Rio de Janeiro",
@@ -624,6 +741,15 @@ def seed_database():
                 "image_url": "https://images.unsplash.com/photo-1483729558449-99ef09a8c325?w=800&auto=format&fit=crop&q=80",
                 "cost_index": 52.0,
                 "popularity_score": 93.0
+            },
+            {
+                "name": "São Paulo",
+                "country": "Brazil",
+                "region": "South America",
+                "description": "South America's mega-cultural powerhouse: Paulista Avenue, MASP museum, world-class gastronomy, and vibrant street art alleys.",
+                "image_url": "https://images.unsplash.com/photo-1543059080-f9b1272213d5?w=800&auto=format&fit=crop&q=80",
+                "cost_index": 50.0,
+                "popularity_score": 92.0
             },
             {
                 "name": "Cusco & Machu Picchu",
@@ -646,6 +772,15 @@ def seed_database():
                 "popularity_score": 95.0
             },
             {
+                "name": "Abu Dhabi",
+                "country": "United Arab Emirates",
+                "region": "Middle East",
+                "description": "Capital of culture & elegance: breathtaking Sheikh Zayed Grand Mosque, Louvre Abu Dhabi on the water, and Ferrari World.",
+                "image_url": "https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=800&auto=format&fit=crop&q=80",
+                "cost_index": 84.0,
+                "popularity_score": 94.0
+            },
+            {
                 "name": "Cairo",
                 "country": "Egypt",
                 "region": "Middle East",
@@ -653,6 +788,15 @@ def seed_database():
                 "image_url": "https://images.unsplash.com/photo-1572252009286-268acec5ca0a?w=800&auto=format&fit=crop&q=80",
                 "cost_index": 38.0,
                 "popularity_score": 94.0
+            },
+            {
+                "name": "Luxor & Valley of the Kings",
+                "country": "Egypt",
+                "region": "Middle East",
+                "description": "World's greatest open-air museum: Karnak Temple towering columns, King Tutankhamun tomb, and sunrise hot air balloon rides over the Nile.",
+                "image_url": "https://images.unsplash.com/photo-1568322445389-f64ac2515020?w=800&auto=format&fit=crop&q=80",
+                "cost_index": 36.0,
+                "popularity_score": 95.0
             },
             {
                 "name": "Istanbul & Cappadocia",
@@ -814,6 +958,57 @@ def seed_database():
 
             # Rishikesh
             {"city": "Rishikesh", "name": "Shivpuri to Laxman Jhula Grade III River Rafting", "category": "Adventure", "estimated_cost": 25.0, "duration_minutes": 180, "popularity_score": 97.0, "image_url": "https://images.unsplash.com/photo-1600100397608-f010e421e4a4?w=800", "description": "Conquer Roller Coaster and Golf Course rapids on the crystal Himalayan Ganges."},
+
+            # Nice & French Riviera (France)
+            {"city": "Nice & French Riviera", "name": "Promenade des Anglais & Monaco Monte Carlo VIP Day Tour", "category": "Sightseeing", "estimated_cost": 85.0, "duration_minutes": 360, "popularity_score": 98.0, "image_url": "https://images.unsplash.com/photo-1533105079780-92b9be482077?w=800", "description": "Drive the scenic Moyenne Corniche, visit perfume makers in Èze, and tour Monaco's Grand Prix circuit."},
+
+            # Lyon (France)
+            {"city": "Lyon", "name": "Vieux Lyon Renaissance Traboules & Michelin Bouchon Tasting", "category": "Food", "estimated_cost": 60.0, "duration_minutes": 210, "popularity_score": 96.0, "image_url": "https://images.unsplash.com/photo-1524397031866-50854483a992?w=800", "description": "Explore secret passageways and indulge in Lyon's famous charcuterie, cheeses, and Beaujolais wine."},
+
+            # Milan & Lake Como (Italy)
+            {"city": "Milan & Lake Como", "name": "Duomo Rooftop Terraces & Lake Como Bellagio Cruise", "category": "Sightseeing", "estimated_cost": 90.0, "duration_minutes": 480, "popularity_score": 98.0, "image_url": "https://images.unsplash.com/photo-1513581166391-887a96ddeafd?w=800", "description": "Walk among the Gothic marble spires of Milan Duomo, then take an express cruise to pearl of Lake Como: Bellagio."},
+
+            # Amalfi Coast & Capri (Italy)
+            {"city": "Amalfi Coast & Capri", "name": "Positano & Capri Blue Grotto Private Boat Tour", "category": "Adventure", "estimated_cost": 120.0, "duration_minutes": 420, "popularity_score": 99.0, "image_url": "https://images.unsplash.com/photo-1533105079780-92b9be482077?w=800", "description": "Cruise past pastel cliffside villas, swim in emerald sea coves, and enter the glowing Blue Grotto on Capri."},
+
+            # Athens & Acropolis (Greece)
+            {"city": "Athens & Acropolis", "name": "Acropolis Parthenon & Ancient Plaka Twilight Tour", "category": "Culture", "estimated_cost": 45.0, "duration_minutes": 180, "popularity_score": 98.0, "image_url": "https://images.unsplash.com/photo-1555993539-1732b0258235?w=800", "description": "Skip-the-line guided ascent to the 2,500-year-old Parthenon followed by authentic Greek meze in Plaka."},
+
+            # Seville & Andalusia (Spain)
+            {"city": "Seville & Andalusia", "name": "Royal Alcázar Palace & Authentic Flamenco Show", "category": "Culture", "estimated_cost": 48.0, "duration_minutes": 210, "popularity_score": 97.0, "image_url": "https://images.unsplash.com/photo-1558642452-9d2a7deb7f62?w=800", "description": "Moorish arches, royal gardens, and a passionate live flamenco performance in the historic Santa Cruz quarter."},
+
+            # Edinburgh (United Kingdom)
+            {"city": "Edinburgh", "name": "Edinburgh Castle & Royal Mile Underground Vaults", "category": "Sightseeing", "estimated_cost": 40.0, "duration_minutes": 180, "popularity_score": 97.0, "image_url": "https://images.unsplash.com/photo-1506377247377-2a5b3b417ebb?w=800", "description": "Crown jewels of Scotland on Castle Rock and mysterious 18th-century underground haunted vaults."},
+
+            # Osaka & Nara (Japan)
+            {"city": "Osaka & Nara", "name": "Dotonbori Street Food Feast & Nara Deer Park Tour", "category": "Food", "estimated_cost": 50.0, "duration_minutes": 240, "popularity_score": 97.0, "image_url": "https://images.unsplash.com/photo-1590253287710-72b75752a705?w=800", "description": "Sample hot takoyaki and kushikatsu under the Glico sign, then feed bowing sacred deer at Todai-ji Giant Buddha temple."},
+
+            # Ubud & Nusa Penida (Indonesia)
+            {"city": "Ubud & Nusa Penida", "name": "Kelingking T-Rex Cliff & Tegallalang Rice Terrace Swing", "category": "Adventure", "estimated_cost": 65.0, "duration_minutes": 480, "popularity_score": 99.0, "image_url": "https://images.unsplash.com/photo-1518548419970-58e3b4079ab2?w=800", "description": "Fast boat to Nusa Penida's iconic T-Rex cliff and thrilling jungle swings over lush emerald rice paddies."},
+
+            # Chiang Mai (Thailand)
+            {"city": "Chiang Mai", "name": "Ethical Elephant Jungle Sanctuary & Doi Suthep Golden Temple", "category": "Nature", "estimated_cost": 55.0, "duration_minutes": 360, "popularity_score": 98.0, "image_url": "https://images.unsplash.com/photo-1512553353614-82a7370096dc?w=800", "description": "Bathe and feed rescued elephants respectfully, followed by a sunset climb to mountaintop Wat Phra That Doi Suthep."},
+
+            # Busan & Jeju Island (South Korea)
+            {"city": "Busan & Jeju Island", "name": "Gamcheon Cultural Village & Seongsan Ilchulbong Sunrise", "category": "Sightseeing", "estimated_cost": 50.0, "duration_minutes": 300, "popularity_score": 96.0, "image_url": "https://images.unsplash.com/photo-1583248369069-9d91f1640fe6?w=800", "description": "Explore rainbow hillside art houses in Busan and volcanic tuff cone crater viewpoints on Jeju Island."},
+
+            # Da Nang & Hoi An (Vietnam)
+            {"city": "Da Nang & Hoi An", "name": "Golden Hands Bridge & Hoi An Lantern Night River Boat", "category": "Sightseeing", "estimated_cost": 45.0, "duration_minutes": 300, "popularity_score": 98.0, "image_url": "https://images.unsplash.com/photo-1559592413-7cec4d0cae2b?w=800", "description": "Walk among the giant stone hands holding the bridge in the clouds, and release glowing lanterns onto Hoi An's river."},
+
+            # Miami & South Beach (United States)
+            {"city": "Miami & South Beach", "name": "South Beach Art Deco & Biscayne Bay Celebrity Yacht Tour", "category": "Sightseeing", "estimated_cost": 65.0, "duration_minutes": 180, "popularity_score": 96.0, "image_url": "https://images.unsplash.com/photo-1506953823976-52e1fdc0149a?w=800", "description": "Stroll neon Ocean Drive and take a cruise past Star Island millionaire mansions and Miami skyline."},
+
+            # Vancouver & Whistler (Canada)
+            {"city": "Vancouver & Whistler", "name": "Capilano Suspension Bridge & Peak 2 Peak Gondola", "category": "Adventure", "estimated_cost": 85.0, "duration_minutes": 360, "popularity_score": 97.0, "image_url": "https://images.unsplash.com/photo-1559511260-66a65e09b2ee?w=800", "description": "Walk among tree canopies 230 feet above the river and ride the world's highest unsupported cableway at Whistler."},
+
+            # São Paulo (Brazil)
+            {"city": "São Paulo", "name": "Paulista Avenue Modern Art & Beco do Batman Graffiti Walk", "category": "Culture", "estimated_cost": 30.0, "duration_minutes": 180, "popularity_score": 94.0, "image_url": "https://images.unsplash.com/photo-1543059080-f9b1272213d5?w=800", "description": "Explore Latin America's top modern art museum and vibrant open-air street art galleries in Vila Madalena."},
+
+            # Abu Dhabi (United Arab Emirates)
+            {"city": "Abu Dhabi", "name": "Sheikh Zayed Grand Mosque & Louvre Abu Dhabi VIP Tour", "category": "Culture", "estimated_cost": 60.0, "duration_minutes": 300, "popularity_score": 99.0, "image_url": "https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=800", "description": "Marvel at the world's largest hand-knotted carpet and white marble domes, then visit Jean Nouvel's museum under the sea dome."},
+
+            # Luxor & Valley of the Kings (Egypt)
+            {"city": "Luxor & Valley of the Kings", "name": "Sunrise Nile Hot Air Balloon & King Tut Pharaoh Tomb", "category": "Adventure", "estimated_cost": 95.0, "duration_minutes": 360, "popularity_score": 99.0, "image_url": "https://images.unsplash.com/photo-1568322445389-f64ac2515020?w=800", "description": "Soar over the illuminated Nile river at sunrise, followed by exploring underground tombs of ancient Pharaohs."},
 
             # Paris (France)
             {"city": "Paris", "name": "Eiffel Tower Summit & Champagne", "category": "Sightseeing", "estimated_cost": 45.0, "duration_minutes": 150, "popularity_score": 99.0, "image_url": "https://images.unsplash.com/photo-1543349689-9a4d426bee8e?w=800", "description": "Glass elevator ascent to the summit for panoramic 360-degree views of the Parisian skyline."},

@@ -99,14 +99,17 @@ export class ApiClient {
     });
   }
 
-  // --- Cities ---
   public static async getCities(params?: {
     search?: string;
     country?: string;
     region?: string;
     sort_by?: string;
   }): Promise<City[]> {
-    const query = new URLSearchParams(params as any).toString();
+    const query = new URLSearchParams(
+      Object.entries(params || {})
+        .filter(([_, v]) => v !== undefined && v !== "" && v !== "undefined" && v !== "null")
+        .map(([k, v]) => [k, String(v)])
+    ).toString();
     return this.request<City[]>(`/cities?${query}`);
   }
 
