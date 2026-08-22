@@ -9,6 +9,7 @@ venv/
 ENV/
 .venv/
 globetrotter.db
+backend/node_modules/
 
 # Node.js / Next.js
 frontend/node_modules/

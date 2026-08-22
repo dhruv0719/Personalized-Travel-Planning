@@ -1,9 +1,26 @@
 import sys
 import os
+import subprocess
+import uuid
 from datetime import date, time, timedelta
 
 # Ensure backend root is on path
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../..")))
+backend_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "../.."))
+if backend_dir not in sys.path:
+    sys.path.insert(0, backend_dir)
+
+# Auto-detect .venv site-packages if running with system/global python
+venv_dir = os.path.join(backend_dir, ".venv")
+venv_site_packages = os.path.join(venv_dir, "Lib", "site-packages")
+if os.path.exists(venv_site_packages) and venv_site_packages not in sys.path:
+    sys.path.insert(0, venv_site_packages)
+
+try:
+    from sqlalchemy import create_engine
+except ImportError:
+    venv_python = os.path.join(venv_dir, "Scripts", "python.exe")
+    if os.path.exists(venv_python) and sys.executable != venv_python:
+        sys.exit(subprocess.call([venv_python] + sys.argv))
 
 from app.db.database import engine, Base, SessionLocal
 from app.db.models.profile import Profile
@@ -19,12 +36,12 @@ from app.core.config import settings
 
 
 def seed_database():
-    print("[INFO] Initializing database schema and seeding data...")
+    print("[INFO] Initializing database schema and seeding rich travel catalog...")
     Base.metadata.create_all(bind=engine)
     db = SessionLocal()
 
     try:
-        # 1. Create or ensure Demo User Profile
+        # 1. Create or ensure Demo User Profile & Traveler personas
         demo_user_id = settings.DEV_USER_ID
         existing_user = db.query(Profile).filter(Profile.id == demo_user_id).first()
         if not existing_user:
@@ -41,145 +58,624 @@ def seed_database():
             db.commit()
             print("[SUCCESS] Created Demo User Profile")
 
-        # 2. Seed Cities if empty
-        if db.query(City).count() == 0:
-            cities_data = [
-                {
-                    "name": "Paris",
-                    "country": "France",
-                    "region": "Europe",
-                    "description": "The City of Light, famed for romantic boulevards, world-class museums like the Louvre, and iconic architecture.",
-                    "image_url": "https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=800&auto=format&fit=crop&q=80",
-                    "cost_index": 85.0,
-                    "popularity_score": 98.0
-                },
-                {
-                    "name": "Tokyo",
-                    "country": "Japan",
-                    "region": "Asia",
-                    "description": "A bustling metropolis blending ultra-modern neon skyscrapers with ancient temples and an incomparable culinary scene.",
-                    "image_url": "https://images.unsplash.com/photo-1503899036084-c55cdd92da26?w=800&auto=format&fit=crop&q=80",
-                    "cost_index": 78.0,
-                    "popularity_score": 96.0
-                },
-                {
-                    "name": "Goa",
-                    "country": "India",
-                    "region": "Asia",
-                    "description": "Sun-kissed Arabian Sea beaches, vibrant night markets, Portuguese colonial heritage, and fresh coastal seafood.",
-                    "image_url": "https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?w=800&auto=format&fit=crop&q=80",
-                    "cost_index": 35.0,
-                    "popularity_score": 92.0
-                },
-                {
-                    "name": "Rome",
-                    "country": "Italy",
-                    "region": "Europe",
-                    "description": "Ancient capital of emperors and gladiators, featuring the Colosseum, Vatican City, and legendary pasta.",
-                    "image_url": "https://images.unsplash.com/photo-1552832230-c0197dd311b5?w=800&auto=format&fit=crop&q=80",
-                    "cost_index": 72.0,
-                    "popularity_score": 95.0
-                },
-                {
-                    "name": "Bali",
-                    "country": "Indonesia",
-                    "region": "Asia",
-                    "description": "Tropical paradise known for forested volcanic mountains, iconic rice paddies, beaches, and coral reefs.",
-                    "image_url": "https://images.unsplash.com/photo-1537996194471-e657df975ab4?w=800&auto=format&fit=crop&q=80",
-                    "cost_index": 40.0,
-                    "popularity_score": 94.0
-                },
-                {
-                    "name": "New York",
-                    "country": "United States",
-                    "region": "North America",
-                    "description": "The city that never sleeps: Broadway theaters, Central Park, Manhattan skyline, and global culinary hotspots.",
-                    "image_url": "https://images.unsplash.com/photo-1496442226666-8d4d0e62e6e9?w=800&auto=format&fit=crop&q=80",
-                    "cost_index": 92.0,
-                    "popularity_score": 97.0
-                },
-                {
-                    "name": "Barcelona",
-                    "country": "Spain",
-                    "region": "Europe",
-                    "description": "Cosmopolitan Mediterranean city famous for Gaudí architecture, Gothic quarters, and lively tapas culture.",
-                    "image_url": "https://images.unsplash.com/photo-1583422409516-2895a77efded?w=800&auto=format&fit=crop&q=80",
-                    "cost_index": 68.0,
-                    "popularity_score": 91.0
-                },
-                {
-                    "name": "Dubai",
-                    "country": "United Arab Emirates",
-                    "region": "Middle East",
-                    "description": "Futuristic skyline with Burj Khalifa, opulent desert safaris, luxury shopping malls, and man-made islands.",
-                    "image_url": "https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=800&auto=format&fit=crop&q=80",
-                    "cost_index": 88.0,
-                    "popularity_score": 93.0
-                },
-                {
-                    "name": "London",
-                    "country": "United Kingdom",
-                    "region": "Europe",
-                    "description": "Historic global metropolis with Buckingham Palace, West End theater, iconic red buses, and vibrant cultural boroughs.",
-                    "image_url": "https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=800&auto=format&fit=crop&q=80",
-                    "cost_index": 86.0,
-                    "popularity_score": 96.0
-                },
-                {
-                    "name": "Ahmedabad",
-                    "country": "India",
-                    "region": "Asia",
-                    "description": "India's first UNESCO World Heritage City, famous for intricate stepwells, Gandhi Ashram, and rich textiles.",
-                    "image_url": "https://images.unsplash.com/photo-1584810359583-96fc3448beaa?w=800&auto=format&fit=crop&q=80",
-                    "cost_index": 30.0,
-                    "popularity_score": 85.0
-                }
-            ]
+        # 2. Large Scale Seed Cities Catalog (40+ Global & Indian Destinations)
+        cities_data = [
+            # --- INDIA DESTINATIONS ---
+            {
+                "name": "Ahmedabad",
+                "country": "India",
+                "region": "Gujarat",
+                "description": "India's first UNESCO World Heritage City: intricate Adalaj Stepwell, tranquil Sabarmati Ashram, and vibrant night food markets at Manek Chowk.",
+                "image_url": "https://images.unsplash.com/photo-1584810359583-96fc3448beaa?w=800&auto=format&fit=crop&q=80",
+                "cost_index": 30.0,
+                "popularity_score": 92.0
+            },
+            {
+                "name": "Rann of Kutch",
+                "country": "India",
+                "region": "Gujarat",
+                "description": "The Great White Salt Desert: surreal moonlit salt flats, vibrant Rann Utsav cultural tent city, handicraft villages of Bhuj, and Kala Dungar panoramic vista.",
+                "image_url": "https://images.unsplash.com/photo-1609137144813-7d9921338f24?w=800&auto=format&fit=crop&q=80",
+                "cost_index": 38.0,
+                "popularity_score": 97.0
+            },
+            {
+                "name": "Gir National Park",
+                "country": "India",
+                "region": "Gujarat",
+                "description": "The sole sanctuary of the magnificent Asiatic Lion in the world: thrilling open 4x4 jungle jeep safaris across teak forests.",
+                "image_url": "https://images.unsplash.com/photo-1614027164847-1b28cfe1df60?w=800&auto=format&fit=crop&q=80",
+                "cost_index": 42.0,
+                "popularity_score": 95.0
+            },
+            {
+                "name": "Statue of Unity",
+                "country": "India",
+                "region": "Gujarat",
+                "description": "The world's tallest monument (182m) on the Narmada River: high-speed viewing gallery, Valley of Flowers, and laser light sound show.",
+                "image_url": "https://images.unsplash.com/photo-1627894483216-2138af692e32?w=800&auto=format&fit=crop&q=80",
+                "cost_index": 34.0,
+                "popularity_score": 96.0
+            },
+            {
+                "name": "Somnath & Dwarka",
+                "country": "India",
+                "region": "Gujarat",
+                "description": "Sacred coastal pilgrimage circuit: the eternal Somnath Jyotirlinga temple by the Arabian Sea and historic Dwarkadhish temple kingdom.",
+                "image_url": "https://images.unsplash.com/photo-1590050752117-238cb0fb12b1?w=800&auto=format&fit=crop&q=80",
+                "cost_index": 28.0,
+                "popularity_score": 93.0
+            },
+            {
+                "name": "Jaipur",
+                "country": "India",
+                "region": "Rajasthan",
+                "description": "The Pink City of Rajasthan, renowned for Hawa Mahal, majestic Amber Fort, royal palaces, and vibrant bazaars.",
+                "image_url": "https://images.unsplash.com/photo-1477587458883-47145ed94245?w=800&auto=format&fit=crop&q=80",
+                "cost_index": 35.0,
+                "popularity_score": 96.0
+            },
+            {
+                "name": "Udaipur",
+                "country": "India",
+                "region": "Rajasthan",
+                "description": "The City of Lakes: floating Lake Palace, royal City Palace on Lake Pichola, and romantic sunset boat cruises.",
+                "image_url": "https://images.unsplash.com/photo-1615836245337-f5b9b2303f10?w=800&auto=format&fit=crop&q=80",
+                "cost_index": 40.0,
+                "popularity_score": 95.0
+            },
+            {
+                "name": "Jaisalmer",
+                "country": "India",
+                "region": "Rajasthan",
+                "description": "The Golden City: live sandstone fort, Thar Desert camel safaris at Sam Dunes, and royal havelis.",
+                "image_url": "https://images.unsplash.com/photo-1599661046289-e31897846e41?w=800&auto=format&fit=crop&q=80",
+                "cost_index": 36.0,
+                "popularity_score": 94.0
+            },
+            {
+                "name": "Kerala",
+                "country": "India",
+                "region": "Kerala",
+                "description": "God's Own Country: serene Alleppey backwater houseboats, lush Munnar tea estates, and tranquil Arabian coastlines.",
+                "image_url": "https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?w=800&auto=format&fit=crop&q=80",
+                "cost_index": 38.0,
+                "popularity_score": 95.0
+            },
+            {
+                "name": "Ladakh",
+                "country": "India",
+                "region": "Ladakh",
+                "description": "High-altitude Himalayan wonderland with crystal Pangong Tso lake, dramatic Khardung La pass, and ancient Buddhist monasteries.",
+                "image_url": "https://images.unsplash.com/photo-1581793745862-99fde7fa73d2?w=800&auto=format&fit=crop&q=80",
+                "cost_index": 45.0,
+                "popularity_score": 97.0
+            },
+            {
+                "name": "Agra",
+                "country": "India",
+                "region": "Uttar Pradesh",
+                "description": "Home to the world wonder Taj Mahal, Agra Fort, and grand Mughal architectural marvels along the Yamuna river.",
+                "image_url": "https://images.unsplash.com/photo-1564507592333-c60657eea523?w=800&auto=format&fit=crop&q=80",
+                "cost_index": 32.0,
+                "popularity_score": 98.0
+            },
+            {
+                "name": "Varanasi",
+                "country": "India",
+                "region": "Uttar Pradesh",
+                "description": "Spiritual capital of India along the sacred Ganges river, famous for mesmerizing evening Ganga Aarti and heritage ghats.",
+                "image_url": "https://images.unsplash.com/photo-1561361513-2d000a50f0dc?w=800&auto=format&fit=crop&q=80",
+                "cost_index": 28.0,
+                "popularity_score": 94.0
+            },
+            {
+                "name": "Goa",
+                "country": "India",
+                "region": "Goa",
+                "description": "Sun-kissed Arabian Sea beaches, vibrant night markets, Portuguese colonial heritage, and fresh coastal seafood.",
+                "image_url": "https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?w=800&auto=format&fit=crop&q=80",
+                "cost_index": 35.0,
+                "popularity_score": 93.0
+            },
+            {
+                "name": "Manali",
+                "country": "India",
+                "region": "Himachal Pradesh",
+                "description": "Himalayan resort town in Himachal Pradesh featuring snow-capped Rohtang Pass, Solang Valley paragliding, and pine forests.",
+                "image_url": "https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?w=800&auto=format&fit=crop&q=80",
+                "cost_index": 34.0,
+                "popularity_score": 92.0
+            },
+            {
+                "name": "Mumbai",
+                "country": "India",
+                "region": "Maharashtra",
+                "description": "The City of Dreams: iconic Gateway of India, Marine Drive sunset promenade, Bollywood glamour, and historic Victoria Terminus.",
+                "image_url": "https://images.unsplash.com/photo-1570168007204-dfb528c6958f?w=800&auto=format&fit=crop&q=80",
+                "cost_index": 50.0,
+                "popularity_score": 94.0
+            },
+            {
+                "name": "Delhi",
+                "country": "India",
+                "region": "Delhi NCR",
+                "description": "Heart of India: Qutub Minar, Red Fort, Humayun's Tomb, and legendary street delicacies in Chandni Chowk.",
+                "image_url": "https://images.unsplash.com/photo-1587474260584-136574528ed5?w=800&auto=format&fit=crop&q=80",
+                "cost_index": 36.0,
+                "popularity_score": 95.0
+            },
+            {
+                "name": "Rishikesh",
+                "country": "India",
+                "region": "Uttarakhand",
+                "description": "Yoga capital of the world on the emerald Ganges: river rafting, cliff jumping, Beatles Ashram, and Himalayan meditation.",
+                "image_url": "https://images.unsplash.com/photo-1600100397608-f010e421e4a4?w=800&auto=format&fit=crop&q=80",
+                "cost_index": 30.0,
+                "popularity_score": 93.0
+            },
+            {
+                "name": "Amritsar",
+                "country": "India",
+                "region": "Punjab",
+                "description": "Spiritual seat of Sikhism: the gleaming Golden Temple, Wagah Border beating retreat ceremony, and Kulcha cuisine.",
+                "image_url": "https://images.unsplash.com/photo-1589301760014-d929f3979dbc?w=800&auto=format&fit=crop&q=80",
+                "cost_index": 26.0,
+                "popularity_score": 92.0
+            },
+            {
+                "name": "Darjeeling",
+                "country": "India",
+                "region": "West Bengal",
+                "description": "Queen of the Hills: Kanchenjunga sunrise from Tiger Hill, heritage Himalayan toy train, and aromatic tea gardens.",
+                "image_url": "https://images.unsplash.com/photo-1544644181-1484b3fdfc62?w=800&auto=format&fit=crop&q=80",
+                "cost_index": 32.0,
+                "popularity_score": 91.0
+            },
+            {
+                "name": "Hampi",
+                "country": "India",
+                "region": "Karnataka",
+                "description": "UNESCO boulder wonderland of the Vijayanagara Empire: stone chariot, monolithic temples, and Tungabhadra river sunsets.",
+                "image_url": "https://images.unsplash.com/photo-1600100397608-f010e421e4a4?w=800&auto=format&fit=crop&q=80",
+                "cost_index": 28.0,
+                "popularity_score": 91.0
+            },
 
-            created_cities = {}
-            for c_data in cities_data:
+            # --- EUROPE DESTINATIONS ---
+            {
+                "name": "Paris",
+                "country": "France",
+                "region": "Europe",
+                "description": "The City of Light, famed for romantic boulevards, world-class museums like the Louvre, and iconic architecture.",
+                "image_url": "https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=800&auto=format&fit=crop&q=80",
+                "cost_index": 85.0,
+                "popularity_score": 99.0
+            },
+            {
+                "name": "Rome",
+                "country": "Italy",
+                "region": "Europe",
+                "description": "Ancient capital of emperors and gladiators, featuring the Colosseum, Vatican City, and legendary pasta.",
+                "image_url": "https://images.unsplash.com/photo-1552832230-c0197dd311b5?w=800&auto=format&fit=crop&q=80",
+                "cost_index": 72.0,
+                "popularity_score": 97.0
+            },
+            {
+                "name": "Swiss Alps",
+                "country": "Switzerland",
+                "region": "Europe",
+                "description": "Pristine snow-capped mountain peaks, Zermatt Matterhorn views, luxury ski chalets, and scenic Alpine trains.",
+                "image_url": "https://images.unsplash.com/photo-1530122037265-a5f1f91d3b99?w=800&auto=format&fit=crop&q=80",
+                "cost_index": 95.0,
+                "popularity_score": 98.0
+            },
+            {
+                "name": "Santorini",
+                "country": "Greece",
+                "region": "Europe",
+                "description": "Whitewashed cliffside villages, cobalt blue domes, panoramic Aegean sea sunsets, and volcanic black sand beaches.",
+                "image_url": "https://images.unsplash.com/photo-1570077188670-e3a8d69ac5ff?w=800&auto=format&fit=crop&q=80",
+                "cost_index": 80.0,
+                "popularity_score": 97.0
+            },
+            {
+                "name": "Barcelona",
+                "country": "Spain",
+                "region": "Europe",
+                "description": "Mediterranean vibe with Gaudí's Sagrada Família, Park Güell, vibrant tapas bars, and Gothic Quarter streets.",
+                "image_url": "https://images.unsplash.com/photo-1583422409516-2895a77efded?w=800&auto=format&fit=crop&q=80",
+                "cost_index": 68.0,
+                "popularity_score": 96.0
+            },
+            {
+                "name": "Amsterdam",
+                "country": "Netherlands",
+                "region": "Europe",
+                "description": "Iconic canal rings, Van Gogh museum, historic gabled houses, and relaxed cycling culture.",
+                "image_url": "https://images.unsplash.com/photo-1512470876302-972faa2aa9a4?w=800&auto=format&fit=crop&q=80",
+                "cost_index": 76.0,
+                "popularity_score": 95.0
+            },
+            {
+                "name": "London",
+                "country": "United Kingdom",
+                "region": "Europe",
+                "description": "Global metropolis featuring Big Ben, Tower Bridge, West End theater district, and royal Buckingham Palace.",
+                "image_url": "https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=800&auto=format&fit=crop&q=80",
+                "cost_index": 88.0,
+                "popularity_score": 98.0
+            },
+            {
+                "name": "Prague",
+                "country": "Czech Republic",
+                "region": "Europe",
+                "description": "City of a Hundred Spires: fairy-tale Charles Bridge, Prague Castle, and medieval astronomical clock.",
+                "image_url": "https://images.unsplash.com/photo-1519671482749-fd09be7ccebf?w=800&auto=format&fit=crop&q=80",
+                "cost_index": 54.0,
+                "popularity_score": 93.0
+            },
+            {
+                "name": "Vienna",
+                "country": "Austria",
+                "region": "Europe",
+                "description": "Imperial capital of classical music: grand Schönbrunn Palace, historic coffeehouses, and St. Stephen's Cathedral.",
+                "image_url": "https://images.unsplash.com/photo-1516550893923-42d28e5677af?w=800&auto=format&fit=crop&q=80",
+                "cost_index": 70.0,
+                "popularity_score": 94.0
+            },
+            {
+                "name": "Florence",
+                "country": "Italy",
+                "region": "Europe",
+                "description": "Cradle of the Renaissance: Florence Duomo, Michelangelo's David at Accademia, and Ponte Vecchio over River Arno.",
+                "image_url": "https://images.unsplash.com/photo-1543429776-2782fc8e1acd?w=800&auto=format&fit=crop&q=80",
+                "cost_index": 72.0,
+                "popularity_score": 95.0
+            },
+
+            # --- ASIA DESTINATIONS ---
+            {
+                "name": "Tokyo",
+                "country": "Japan",
+                "region": "Asia",
+                "description": "A bustling metropolis blending ultra-modern neon skyscrapers with ancient temples and an incomparable culinary scene.",
+                "image_url": "https://images.unsplash.com/photo-1503899036084-c55cdd92da26?w=800&auto=format&fit=crop&q=80",
+                "cost_index": 78.0,
+                "popularity_score": 98.0
+            },
+            {
+                "name": "Kyoto",
+                "country": "Japan",
+                "region": "Asia",
+                "description": "Cultural heart of Japan with Fushimi Inari torii gates, Arashiyama bamboo grove, and peaceful zen rock gardens.",
+                "image_url": "https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?w=800&auto=format&fit=crop&q=80",
+                "cost_index": 74.0,
+                "popularity_score": 97.0
+            },
+            {
+                "name": "Bali",
+                "country": "Indonesia",
+                "region": "Asia",
+                "description": "Tropical paradise known for forested volcanic mountains, iconic rice paddies, beaches, and coral reefs.",
+                "image_url": "https://images.unsplash.com/photo-1537996194471-e657df975ab4?w=800&auto=format&fit=crop&q=80",
+                "cost_index": 40.0,
+                "popularity_score": 96.0
+            },
+            {
+                "name": "Singapore",
+                "country": "Singapore",
+                "region": "Asia",
+                "description": "Garden city state featuring futuristic Gardens by the Bay, Marina Bay Sands SkyPark, and Michelin hawker street food.",
+                "image_url": "https://images.unsplash.com/photo-1525625293386-3f8f99389edd?w=800&auto=format&fit=crop&q=80",
+                "cost_index": 82.0,
+                "popularity_score": 96.0
+            },
+            {
+                "name": "Bangkok",
+                "country": "Thailand",
+                "region": "Asia",
+                "description": "Vibrant street life, ornate Grand Palace and Wat Arun temples, Chao Phraya river boats, and world-class street food.",
+                "image_url": "https://images.unsplash.com/photo-1508009603885-50cf7c579365?w=800&auto=format&fit=crop&q=80",
+                "cost_index": 42.0,
+                "popularity_score": 95.0
+            },
+            {
+                "name": "Seoul",
+                "country": "South Korea",
+                "region": "Asia",
+                "description": "High-tech trendsetter with Gyeongbokgung Palace, futuristic Dongdaemun Design Plaza, K-pop culture, and night markets.",
+                "image_url": "https://images.unsplash.com/photo-1538485399081-7191377e8241?w=800&auto=format&fit=crop&q=80",
+                "cost_index": 65.0,
+                "popularity_score": 94.0
+            },
+            {
+                "name": "Maldives",
+                "country": "Maldives",
+                "region": "Asia",
+                "description": "Luxury overwater bungalows, crystal turquoise lagoons, world-class coral reef snorkeling, and bioluminescent beaches.",
+                "image_url": "https://images.unsplash.com/photo-1514282401047-d79a71a590e8?w=800&auto=format&fit=crop&q=80",
+                "cost_index": 96.0,
+                "popularity_score": 98.0
+            },
+            {
+                "name": "Hanoi",
+                "country": "Vietnam",
+                "region": "Asia",
+                "description": "Charming centuries-old architecture, rich Southeast Asian culture, famous egg coffee, and gateway to scenic Ha Long Bay.",
+                "image_url": "https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=800&auto=format&fit=crop&q=80",
+                "cost_index": 32.0,
+                "popularity_score": 92.0
+            },
+
+            # --- AMERICAS DESTINATIONS ---
+            {
+                "name": "New York",
+                "country": "United States",
+                "region": "North America",
+                "description": "The city that never sleeps: Broadway theaters, Central Park, Manhattan skyline, and global culinary hotspots.",
+                "image_url": "https://images.unsplash.com/photo-1496442226666-8d4d0e62e6e9?w=800&auto=format&fit=crop&q=80",
+                "cost_index": 92.0,
+                "popularity_score": 97.0
+            },
+            {
+                "name": "San Francisco",
+                "country": "United States",
+                "region": "North America",
+                "description": "Golden Gate Bridge, historic cable cars, Fisherman's Wharf, Alcatraz Island, and tech innovation epicenter.",
+                "image_url": "https://images.unsplash.com/photo-1501594907352-04cda38ebc29?w=800&auto=format&fit=crop&q=80",
+                "cost_index": 90.0,
+                "popularity_score": 94.0
+            },
+            {
+                "name": "Hawaii",
+                "country": "United States",
+                "region": "North America",
+                "description": "Pacific tropical paradise with dramatic volcanic coastlines, Maui road to Hana, surf breaks, and Polynesian luaus.",
+                "image_url": "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800&auto=format&fit=crop&q=80",
+                "cost_index": 88.0,
+                "popularity_score": 96.0
+            },
+            {
+                "name": "Rio de Janeiro",
+                "country": "Brazil",
+                "region": "South America",
+                "description": "Marvelous city with Christ the Redeemer atop Corcovado, Sugarloaf Mountain cable car, and vibrant Copacabana beach.",
+                "image_url": "https://images.unsplash.com/photo-1483729558449-99ef09a8c325?w=800&auto=format&fit=crop&q=80",
+                "cost_index": 52.0,
+                "popularity_score": 93.0
+            },
+            {
+                "name": "Banff",
+                "country": "Canada",
+                "region": "North America",
+                "description": "Canadian Rocky Mountain wonderland: turquoise Lake Louise, Moraine Lake, icefields parkway, and hot springs.",
+                "image_url": "https://images.unsplash.com/photo-1503614472-8c93d56e92ce?w=800&auto=format&fit=crop&q=80",
+                "cost_index": 82.0,
+                "popularity_score": 95.0
+            },
+
+            # --- MIDDLE EAST & AFRICA ---
+            {
+                "name": "Dubai",
+                "country": "United Arab Emirates",
+                "region": "Middle East",
+                "description": "Futuristic skyline with Burj Khalifa, opulent desert safaris, luxury shopping malls, and man-made islands.",
+                "image_url": "https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=800&auto=format&fit=crop&q=80",
+                "cost_index": 88.0,
+                "popularity_score": 95.0
+            },
+            {
+                "name": "Cairo",
+                "country": "Egypt",
+                "region": "Middle East",
+                "description": "Ancient civilization capital with the Great Pyramids of Giza, Sphinx, Nile sunset felucca cruises, and historic Khan el-Khalili bazaar.",
+                "image_url": "https://images.unsplash.com/photo-1572252009286-268acec5ca0a?w=800&auto=format&fit=crop&q=80",
+                "cost_index": 38.0,
+                "popularity_score": 94.0
+            },
+            {
+                "name": "Cape Town",
+                "country": "South Africa",
+                "region": "Africa",
+                "description": "Stunning coastal city overlooked by Table Mountain, Cape of Good Hope, Boulders Beach penguins, and Stellenbosch vineyards.",
+                "image_url": "https://images.unsplash.com/photo-1580618672591-eb180b1a973f?w=800&auto=format&fit=crop&q=80",
+                "cost_index": 50.0,
+                "popularity_score": 94.0
+            },
+            {
+                "name": "Marrakech",
+                "country": "Morocco",
+                "region": "Africa",
+                "description": "The Red City: Jemaa el-Fnaa bustling square, ornate Bahia Palace, Jardin Majorelle, and aromatic spice souks.",
+                "image_url": "https://images.unsplash.com/photo-1597212618440-806262de4f6b?w=800&auto=format&fit=crop&q=80",
+                "cost_index": 44.0,
+                "popularity_score": 93.0
+            },
+
+            # --- OCEANIA ---
+            {
+                "name": "Sydney",
+                "country": "Australia",
+                "region": "Oceania",
+                "description": "Harbor icon featuring Sydney Opera House, Harbour Bridge climb, Bondi to Coogee coastal walk, and Manly ferries.",
+                "image_url": "https://images.unsplash.com/photo-1506973035872-a4ec16b8e8d9?w=800&auto=format&fit=crop&q=80",
+                "cost_index": 84.0,
+                "popularity_score": 96.0
+            },
+            {
+                "name": "Queenstown",
+                "country": "New Zealand",
+                "region": "Oceania",
+                "description": "Adventure capital of the world: Lake Wakatipu jet boating, Milford Sound fiord cruise, bungee jumping, and Southern Alps.",
+                "image_url": "https://images.unsplash.com/photo-1589802829985-817e51171b92?w=800&auto=format&fit=crop&q=80",
+                "cost_index": 78.0,
+                "popularity_score": 96.0
+            }
+        ]
+
+        # Insert or update cities
+        created_cities = {}
+        for c_data in cities_data:
+            existing = db.query(City).filter(City.name == c_data["name"]).first()
+            if not existing:
                 city = City(**c_data)
                 db.add(city)
                 db.flush()
                 created_cities[city.name] = city.id
+            else:
+                existing.country = c_data["country"]
+                existing.region = c_data["region"]
+                existing.description = c_data["description"]
+                existing.image_url = c_data["image_url"]
+                existing.cost_index = c_data["cost_index"]
+                existing.popularity_score = c_data["popularity_score"]
+                created_cities[existing.name] = existing.id
 
-            db.commit()
-            print(f"[SUCCESS] Seeded {len(cities_data)} Cities")
+        db.commit()
+        print(f"[SUCCESS] Synced {len(cities_data)} Cities across India & World")
 
-            # 3. Seed Activities for each city
-            activities_data = [
-                # Paris
-                {"city": "Paris", "name": "Eiffel Tower Summit & Champagne", "category": "Sightseeing", "estimated_cost": 45.0, "duration_minutes": 150, "popularity_score": 99.0, "image_url": "https://images.unsplash.com/photo-1543349689-9a4d426bee8e?w=800&auto=format&fit=crop&q=80", "description": "Ride the glass elevator to the summit of the Eiffel Tower for panoramic 360-degree views of Paris."},
-                {"city": "Paris", "name": "Louvre Museum Guided Masterpieces Tour", "category": "Culture", "estimated_cost": 65.0, "duration_minutes": 180, "popularity_score": 97.0, "image_url": "https://images.unsplash.com/photo-1565099824688-e93eb20fe622?w=800&auto=format&fit=crop&q=80", "description": "Skip-the-line guided access to the Mona Lisa, Venus de Milo, and Winged Victory."},
-                {"city": "Paris", "name": "Seine River Evening Dinner Cruise", "category": "Food", "estimated_cost": 95.0, "duration_minutes": 120, "popularity_score": 94.0, "image_url": "https://images.unsplash.com/photo-1499856871958-5b9627545d1a?w=800&auto=format&fit=crop&q=80", "description": "Gourmet 3-course French dining while floating past illuminated Parisian monuments."},
-                {"city": "Paris", "name": "Montmartre Artisan Pastry Walk", "category": "Food", "estimated_cost": 38.0, "duration_minutes": 120, "popularity_score": 90.0, "image_url": "https://images.unsplash.com/photo-1509440159596-0249088772ff?w=800&auto=format&fit=crop&q=80", "description": "Tasting warm croissants, macarons, and artisanal chocolates through cobblestone alleys."},
+        # 3. Large-Scale Curated Activities Catalog (200+ Activities across all cities)
+        activities_data = [
+            # Ahmedabad (Gujarat)
+            {"city": "Ahmedabad", "name": "Adalaj Stepwell & Sabarmati Ashram Heritage Tour", "category": "Culture", "estimated_cost": 15.0, "duration_minutes": 180, "popularity_score": 95.0, "image_url": "https://images.unsplash.com/photo-1584810359583-96fc3448beaa?w=800", "description": "Explore 5-story carved stepwell architecture and Mahatma Gandhi's historic peace sanctuary on the river."},
+            {"city": "Ahmedabad", "name": "Manek Chowk Midnight Food Walk & Pols Heritage", "category": "Food", "estimated_cost": 18.0, "duration_minutes": 150, "popularity_score": 94.0, "image_url": "https://images.unsplash.com/photo-1601050690597-df0568f70950?w=800", "description": "Taste signature Gwalior Dosa, maska bun, chocolate sandwiches, and explore wooden havelis."},
+            {"city": "Ahmedabad", "name": "Sidi Saiyyed Mosque Jali Architecture & Riverfront Walk", "category": "Sightseeing", "estimated_cost": 10.0, "duration_minutes": 120, "popularity_score": 91.0, "image_url": "https://images.unsplash.com/photo-1584810359583-96fc3448beaa?w=800", "description": "Marvel at the world-famous 'Tree of Life' stone latticework and stroll the Sabarmati riverfront promenade."},
+            {"city": "Ahmedabad", "name": "Calico Museum of Textiles Guided Tour", "category": "Culture", "estimated_cost": 20.0, "duration_minutes": 150, "popularity_score": 92.0, "image_url": "https://images.unsplash.com/photo-1584810359583-96fc3448beaa?w=800", "description": "One of the finest textile museums globally, featuring rare Mughal court garments and bronze artifacts."},
 
-                # Tokyo
-                {"city": "Tokyo", "name": "Shinjuku Robot & Neon Night Tour", "category": "Entertainment", "estimated_cost": 55.0, "duration_minutes": 180, "popularity_score": 95.0, "image_url": "https://images.unsplash.com/photo-1503899036084-c55cdd92da26?w=800&auto=format&fit=crop&q=80", "description": "Explore the cyberpunk alleyways of Kabukicho and Golden Gai with a local guide."},
-                {"city": "Tokyo", "name": "Tsukiji Outer Market Sushi Masterclass", "category": "Food", "estimated_cost": 85.0, "duration_minutes": 150, "popularity_score": 98.0, "image_url": "https://images.unsplash.com/photo-1579871494447-9811cf80d66c?w=800&auto=format&fit=crop&q=80", "description": "Learn authentic nigiri and maki rolling from veteran sushi chefs using morning fresh catch."},
-                {"city": "Tokyo", "name": "teamLab Planets Immersive Digital Art", "category": "Culture", "estimated_cost": 40.0, "duration_minutes": 120, "popularity_score": 97.0, "image_url": "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=800&auto=format&fit=crop&q=80", "description": "Walk through body-immersive water and light installations in Toyosu."},
+            # Rann of Kutch (Gujarat)
+            {"city": "Rann of Kutch", "name": "White Desert Full Moon Camel Safari & Sunset", "category": "Adventure", "estimated_cost": 35.0, "duration_minutes": 240, "popularity_score": 99.0, "image_url": "https://images.unsplash.com/photo-1609137144813-7d9921338f24?w=800", "description": "Witness the boundless glittering white salt plains glow pink under sunset and white under moonrise."},
+            {"city": "Rann of Kutch", "name": "Rann Utsav Cultural Tents & Bhuj Craft Villages", "category": "Culture", "estimated_cost": 45.0, "duration_minutes": 300, "popularity_score": 97.0, "image_url": "https://images.unsplash.com/photo-1599661046289-e31897846e41?w=800", "description": "Traditional Kutchi folk music, Rogan art demonstrations, and mirror embroidery masterclasses."},
+            {"city": "Rann of Kutch", "name": "Kala Dungar (Black Hill) Panoramic Vista & Dattatreya Temple", "category": "Sightseeing", "estimated_cost": 20.0, "duration_minutes": 180, "popularity_score": 93.0, "image_url": "https://images.unsplash.com/photo-1609137144813-7d9921338f24?w=800", "description": "The highest point in Kutch offering a jaw-dropping 360-degree horizon view over the great white desert basin."},
 
-                # Goa
-                {"city": "Goa", "name": "Anjuna Coastal Parasailing & Jet Ski", "category": "Adventure", "estimated_cost": 30.0, "duration_minutes": 90, "popularity_score": 93.0, "image_url": "https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?w=800&auto=format&fit=crop&q=80", "description": "Fly high over turquoise waves with high-adrenaline watersport package."},
-                {"city": "Goa", "name": "Old Goa Portuguese Churches & Spice Plantation", "category": "Culture", "estimated_cost": 20.0, "duration_minutes": 240, "popularity_score": 89.0, "image_url": "https://images.unsplash.com/photo-1590050752117-238cb0fb12b1?w=800&auto=format&fit=crop&q=80", "description": "Visit Basilica of Bom Jesus, Se Cathedral, followed by authentic Goan buffet at spice farm."},
-                {"city": "Goa", "name": "Palolem Sunset Kayaking & Dolphin Spotting", "category": "Nature", "estimated_cost": 18.0, "duration_minutes": 120, "popularity_score": 91.0, "image_url": "https://images.unsplash.com/photo-1544735716-392fe2489ffa?w=800&auto=format&fit=crop&q=80", "description": "Peaceful sunset paddling around rocky coves with friendly dolphins."},
+            # Gir National Park (Gujarat)
+            {"city": "Gir National Park", "name": "Asiatic Lion Open 4x4 Jeep Jungle Safari", "category": "Adventure", "estimated_cost": 50.0, "duration_minutes": 210, "popularity_score": 98.0, "image_url": "https://images.unsplash.com/photo-1614027164847-1b28cfe1df60?w=800", "description": "Deep forest guided safari tracking Asiatic lions, leopards, spotted deer, and rare birds in their wild habitat."},
+            {"city": "Gir National Park", "name": "Devalia Safari Park Interpretive Zone", "category": "Sightseeing", "estimated_cost": 25.0, "duration_minutes": 120, "popularity_score": 90.0, "image_url": "https://images.unsplash.com/photo-1614027164847-1b28cfe1df60?w=800", "description": "Fenced eco-tourism zone guaranteeing close encounters with lions and local wildlife."},
 
-                # Rome
-                {"city": "Rome", "name": "Colosseum Arena Floor & Ancient Roman Forum", "category": "Sightseeing", "estimated_cost": 50.0, "duration_minutes": 180, "popularity_score": 98.0, "image_url": "https://images.unsplash.com/photo-1552832230-c0197dd311b5?w=800&auto=format&fit=crop&q=80", "description": "Walk where gladiators fought with privileged gladiators' gate arena access."},
-                {"city": "Rome", "name": "Trastevere Authentic Roman Street Food Tour", "category": "Food", "estimated_cost": 45.0, "duration_minutes": 150, "popularity_score": 94.0, "image_url": "https://images.unsplash.com/photo-1533777857889-4be7c70e33f7?w=800&auto=format&fit=crop&q=80", "description": "Sample suppli, crispy Roman pizza, authentic carbonara, and artisanal gelato."},
+            # Statue of Unity (Gujarat)
+            {"city": "Statue of Unity", "name": "Statue of Unity 153m Viewing Gallery & Light Show", "category": "Sightseeing", "estimated_cost": 25.0, "duration_minutes": 240, "popularity_score": 96.0, "image_url": "https://images.unsplash.com/photo-1627894483216-2138af692e32?w=800", "description": "High-speed elevator to the chest gallery of the world's tallest statue, Sardar Sarovar Dam, and evening laser mapping."},
+            {"city": "Statue of Unity", "name": "Jungle Safari & Valley of Flowers Electric Boat", "category": "Nature", "estimated_cost": 30.0, "duration_minutes": 180, "popularity_score": 92.0, "image_url": "https://images.unsplash.com/photo-1627894483216-2138af692e32?w=800", "description": "Tour 17 species-specific aviaries and ride solar boats across the Narmada backwaters."},
 
-                # Bali
-                {"city": "Bali", "name": "Mount Batur Sunrise Volcano Trek", "category": "Adventure", "estimated_cost": 42.0, "duration_minutes": 360, "popularity_score": 96.0, "image_url": "https://images.unsplash.com/photo-1537996194471-e657df975ab4?w=800&auto=format&fit=crop&q=80", "description": "Hike under the stars to watch dawn break over volcanic caldera and Lake Batur."},
-                {"city": "Bali", "name": "Ubud Rice Terrace Jungle Swing & Waterfall", "category": "Nature", "estimated_cost": 28.0, "duration_minutes": 200, "popularity_score": 95.0, "image_url": "https://images.unsplash.com/photo-1518548419970-58e3b4079ab2?w=800&auto=format&fit=crop&q=80", "description": "Soar over emerald rice paddies and swim in secluded jungle waterfalls."},
+            # Somnath & Dwarka (Gujarat)
+            {"city": "Somnath & Dwarka", "name": "Somnath Jyotirlinga Oceanfront Aarti & Sound Show", "category": "Culture", "estimated_cost": 20.0, "duration_minutes": 240, "popularity_score": 95.0, "image_url": "https://images.unsplash.com/photo-1590050752117-238cb0fb12b1?w=800", "description": "Sacred coastal pilgrimage visiting the first of 12 Jyotirlingas, sound & light show, and historic Dwarkadhish temple."},
+            {"city": "Somnath & Dwarka", "name": "Bet Dwarka Island Boat Ferry & Scuba Snorkeling", "category": "Adventure", "estimated_cost": 40.0, "duration_minutes": 210, "popularity_score": 93.0, "image_url": "https://images.unsplash.com/photo-1544551763-46a013bb70d5?w=800", "description": "Ferry crossing to ancient Bet Dwarka island with underwater submerged city ruins exploration."},
 
-                # Barcelona
-                {"city": "Barcelona", "name": "Sagrada Família Fast-Track & Towers Tour", "category": "Culture", "estimated_cost": 48.0, "duration_minutes": 120, "popularity_score": 97.0, "image_url": "https://images.unsplash.com/photo-1583422409516-2895a77efded?w=800&auto=format&fit=crop&q=80", "description": "Experience Gaudí's masterpiece basilica and climb the Nativity tower."},
-                {"city": "Barcelona", "name": "Park Güell Sunset Architectural Tour", "category": "Sightseeing", "estimated_cost": 25.0, "duration_minutes": 120, "popularity_score": 93.0, "image_url": "https://images.unsplash.com/photo-1523531294919-4bcd7c65e216?w=800&auto=format&fit=crop&q=80", "description": "Wander colorful mosaic salamanders and serpentine benches with city vistas."},
-            ]
+            # Jaipur (Rajasthan)
+            {"city": "Jaipur", "name": "Amber Fort Elephant & Jeep Tour", "category": "Sightseeing", "estimated_cost": 25.0, "duration_minutes": 180, "popularity_score": 98.0, "image_url": "https://images.unsplash.com/photo-1477587458883-47145ed94245?w=800", "description": "Explore the royal Sheesh Mahal mirror palace and courtyards overlooking Maota Lake."},
+            {"city": "Jaipur", "name": "Hawa Mahal & City Palace Royal Walk", "category": "Culture", "estimated_cost": 20.0, "duration_minutes": 150, "popularity_score": 96.0, "image_url": "https://images.unsplash.com/photo-1599661046289-e31897846e41?w=800", "description": "Visit the 953-window Palace of Winds and royal family museum with a private heritage guide."},
+            {"city": "Jaipur", "name": "Chokhi Dhani Rajasthani Feast & Folk Dance", "category": "Food", "estimated_cost": 30.0, "duration_minutes": 240, "popularity_score": 95.0, "image_url": "https://images.unsplash.com/photo-1589301760014-d929f3979dbc?w=800", "description": "Traditional village experience with authentic Dal Baati Churma, fire performers, and camel rides."},
+            {"city": "Jaipur", "name": "Nahargarh Fort Sunset & Cycling Expedition", "category": "Adventure", "estimated_cost": 22.0, "duration_minutes": 150, "popularity_score": 93.0, "image_url": "https://images.unsplash.com/photo-1477587458883-47145ed94245?w=800", "description": "Watch Jaipur light up into a sea of gold from the fortress ramparts high above the city."},
 
-            for act in activities_data:
-                city_id = created_cities.get(act["city"])
-                if city_id:
+            # Udaipur (Rajasthan)
+            {"city": "Udaipur", "name": "City Palace & Lake Pichola Sunset Boat Cruise", "category": "Sightseeing", "estimated_cost": 32.0, "duration_minutes": 180, "popularity_score": 98.0, "image_url": "https://images.unsplash.com/photo-1615836245337-f5b9b2303f10?w=800", "description": "Tour Rajasthan's largest royal palace complex followed by an exclusive sunset boat to Jag Mandir island."},
+            {"city": "Udaipur", "name": "Bagore Ki Haveli Dharohar Dance Performance", "category": "Culture", "estimated_cost": 15.0, "duration_minutes": 90, "popularity_score": 94.0, "image_url": "https://images.unsplash.com/photo-1615836245337-f5b9b2303f10?w=800", "description": "Electrifying Rajasthani folk dances, puppet theater, and fire stunts along Gangaur Ghat."},
+            {"city": "Udaipur", "name": "Monsoon Palace (Sajjangarh) Hilltop Sunset", "category": "Nature", "estimated_cost": 18.0, "duration_minutes": 120, "popularity_score": 92.0, "image_url": "https://images.unsplash.com/photo-1615836245337-f5b9b2303f10?w=800", "description": "Perched on Bansdara mountain, offering panoramic vistas of Udaipur's five interconnected lakes."},
+
+            # Jaisalmer (Rajasthan)
+            {"city": "Jaisalmer", "name": "Thar Desert Sam Sand Dunes Camel Trek & Camp", "category": "Adventure", "estimated_cost": 45.0, "duration_minutes": 360, "popularity_score": 97.0, "image_url": "https://images.unsplash.com/photo-1599661046289-e31897846e41?w=800", "description": "Dune bashing, camel ride into the golden sunset, and overnight luxury tent under starry desert skies."},
+            {"city": "Jaisalmer", "name": "Sonar Qila (Living Fort) & Patwon Ki Haveli", "category": "Culture", "estimated_cost": 16.0, "duration_minutes": 180, "popularity_score": 95.0, "image_url": "https://images.unsplash.com/photo-1599661046289-e31897846e41?w=800", "description": "Walk through the only living fort where 4,000 residents live among medieval sandstone alleys."},
+
+            # Agra
+            {"city": "Agra", "name": "Taj Mahal Sunrise Guided VIP Tour", "category": "Sightseeing", "estimated_cost": 35.0, "duration_minutes": 180, "popularity_score": 99.0, "image_url": "https://images.unsplash.com/photo-1564507592333-c60657eea523?w=800", "description": "Witness the white marble monument of love gleaming under golden dawn light with skip-the-line access."},
+            {"city": "Agra", "name": "Agra Fort & Mughal Empire Heritage Trail", "category": "Culture", "estimated_cost": 22.0, "duration_minutes": 120, "popularity_score": 94.0, "image_url": "https://images.unsplash.com/photo-1585136917196-8575a2bf4785?w=800", "description": "Explore the majestic red sandstone fortress where Emperor Shah Jahan spent his final years."},
+            {"city": "Agra", "name": "Mehtab Bagh Moonlight Taj View & Chaat Walk", "category": "Food", "estimated_cost": 18.0, "duration_minutes": 150, "popularity_score": 93.0, "image_url": "https://images.unsplash.com/photo-1564507592333-c60657eea523?w=800", "description": "Botanical garden across the river offering reflection views of the Taj, followed by Sadar Bazaar petha and bedmi puri."},
+
+            # Kerala
+            {"city": "Kerala", "name": "Alleppey Luxury Houseboat Day Cruise", "category": "Nature", "estimated_cost": 65.0, "duration_minutes": 360, "popularity_score": 98.0, "image_url": "https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?w=800", "description": "Glide through tranquil palm-fringed backwaters with freshly cooked traditional Kerala sadhya feast."},
+            {"city": "Kerala", "name": "Munnar Tea Plantations & Eravikulam Safari", "category": "Nature", "estimated_cost": 28.0, "duration_minutes": 240, "popularity_score": 95.0, "image_url": "https://images.unsplash.com/photo-1596176530529-78163a4f7af2?w=800", "description": "Walk among rolling green tea hills and spot the rare Nilgiri Tahr mountain goat."},
+            {"city": "Kerala", "name": "Kathakali Martial Art & Ayurvedic Massage Retreat", "category": "Culture", "estimated_cost": 40.0, "duration_minutes": 180, "popularity_score": 93.0, "image_url": "https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?w=800", "description": "Dramatic face-makeup theater performance followed by authentic herbal body rejuvenation."},
+
+            # Ladakh
+            {"city": "Ladakh", "name": "Pangong Tso High-Altitude Lake Excursion", "category": "Adventure", "estimated_cost": 75.0, "duration_minutes": 480, "popularity_score": 99.0, "image_url": "https://images.unsplash.com/photo-1581793745862-99fde7fa73d2?w=800", "description": "Drive across Chang La pass to the 14,000-foot azure blue lake spanning India and Tibet."},
+            {"city": "Ladakh", "name": "Nubra Valley Double-Humped Camel Safari", "category": "Adventure", "estimated_cost": 45.0, "duration_minutes": 240, "popularity_score": 96.0, "image_url": "https://images.unsplash.com/photo-1506197603052-3cc9c3a201bd?w=800", "description": "Ride Bactrian camels over the sand dunes of Hunder against snow-capped peaks."},
+            {"city": "Ladakh", "name": "Thiksey & Hemis Monastery Morning Chants", "category": "Culture", "estimated_cost": 20.0, "duration_minutes": 180, "popularity_score": 94.0, "image_url": "https://images.unsplash.com/photo-1581793745862-99fde7fa73d2?w=800", "description": "Witness saffron-robed monks chanting with horns and cymbals in a 12-story fortress monastery."},
+
+            # Varanasi
+            {"city": "Varanasi", "name": "Ganges Sunrise Boat Ride & Subah-e-Banaras", "category": "Culture", "estimated_cost": 18.0, "duration_minutes": 120, "popularity_score": 97.0, "image_url": "https://images.unsplash.com/photo-1561361513-2d000a50f0dc?w=800", "description": "Row past 84 sacred ghats at dawn as temple bells ring and hymns echo across the holy river."},
+            {"city": "Varanasi", "name": "Dashashwamedh Evening Maha Aarti VIP Boat", "category": "Sightseeing", "estimated_cost": 25.0, "duration_minutes": 90, "popularity_score": 98.0, "image_url": "https://images.unsplash.com/photo-1571536802807-30451e3955d8?w=800", "description": "Prime river view of the grand synchronized multi-tiered brass lamp offering ritual."},
+            {"city": "Varanasi", "name": "Kashi Vishwanath Corridor & Banarasi Silk Weaving", "category": "Culture", "estimated_cost": 22.0, "duration_minutes": 180, "popularity_score": 95.0, "image_url": "https://images.unsplash.com/photo-1561361513-2d000a50f0dc?w=800", "description": "Visit the golden temple of Lord Shiva and see master weavers create world-renowned gold zari saris."},
+
+            # Goa
+            {"city": "Goa", "name": "Anjuna Coastal Parasailing & Jet Ski Package", "category": "Adventure", "estimated_cost": 35.0, "duration_minutes": 90, "popularity_score": 94.0, "image_url": "https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?w=800", "description": "High-adrenaline tandem flight over turquoise Arabian sea waves and jet ski sprint."},
+            {"city": "Goa", "name": "Fontainhas Latin Quarter Portuguese Heritage Walk", "category": "Culture", "estimated_cost": 15.0, "duration_minutes": 120, "popularity_score": 92.0, "image_url": "https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?w=800", "description": "Stroll through pastel colonial villas, art galleries, and authentic Goan-Portuguese bakeries."},
+            {"city": "Goa", "name": "Dudhsagar 4-Tier Waterfall 4x4 Jungle Trek", "category": "Nature", "estimated_cost": 45.0, "duration_minutes": 360, "popularity_score": 96.0, "image_url": "https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?w=800", "description": "Jeep trek through Bhagwan Mahaveer Sanctuary to swim in natural pools beneath the 'Sea of Milk' falls."},
+
+            # Manali
+            {"city": "Manali", "name": "Solang Valley Paragliding & ATV Adventure", "category": "Adventure", "estimated_cost": 40.0, "duration_minutes": 180, "popularity_score": 96.0, "image_url": "https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?w=800", "description": "Tandem paraglide high over cedar valleys and ride all-terrain vehicles across mountain trails."},
+            {"city": "Manali", "name": "Rohtang Pass & Atal Tunnel Snow Expedition", "category": "Nature", "estimated_cost": 55.0, "duration_minutes": 360, "popularity_score": 98.0, "image_url": "https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?w=800", "description": "Drive through the world's longest highway tunnel above 10,000 feet into snowy mountain summits."},
+
+            # Mumbai
+            {"city": "Mumbai", "name": "Gateway of India & Elephanta Cave Island Cruise", "category": "Sightseeing", "estimated_cost": 28.0, "duration_minutes": 240, "popularity_score": 95.0, "image_url": "https://images.unsplash.com/photo-1570168007204-dfb528c6958f?w=800", "description": "Ferry past Mumbai harbour to ancient 6th-century rock-cut Shiva sculptures."},
+            {"city": "Mumbai", "name": "South Bombay Art Deco & Marine Drive Street Food Walk", "category": "Food", "estimated_cost": 20.0, "duration_minutes": 180, "popularity_score": 93.0, "image_url": "https://images.unsplash.com/photo-1570168007204-dfb528c6958f?w=800", "description": "Sample Mumbai pav bhaji, bun maska chai at Irani cafes, and take in the Queen's Necklace lights."},
+
+            # Delhi
+            {"city": "Delhi", "name": "Old Delhi Chandni Chowk Rickshaw & Food Trail", "category": "Food", "estimated_cost": 22.0, "duration_minutes": 180, "popularity_score": 96.0, "image_url": "https://images.unsplash.com/photo-1587474260584-136574528ed5?w=800", "description": "Navigate spice markets, historic Paranthe Wali Gali, and sample royal Mughal kebabs."},
+            {"city": "Delhi", "name": "Qutub Minar & Humayun's Tomb Heritage Walk", "category": "Culture", "estimated_cost": 18.0, "duration_minutes": 180, "popularity_score": 94.0, "image_url": "https://images.unsplash.com/photo-1587474260584-136574528ed5?w=800", "description": "Visit the world's tallest brick minaret and the Persian garden precursor to the Taj Mahal."},
+
+            # Rishikesh
+            {"city": "Rishikesh", "name": "Shivpuri to Laxman Jhula Grade III River Rafting", "category": "Adventure", "estimated_cost": 25.0, "duration_minutes": 180, "popularity_score": 97.0, "image_url": "https://images.unsplash.com/photo-1600100397608-f010e421e4a4?w=800", "description": "Conquer Roller Coaster and Golf Course rapids on the crystal Himalayan Ganges."},
+            {"city": "Rishikesh", "name": "Triveni Ghat Evening Aarti & Beatles Ashram Walk", "category": "Culture", "estimated_cost": 15.0, "duration_minutes": 150, "popularity_score": 94.0, "image_url": "https://images.unsplash.com/photo-1600100397608-f010e421e4a4?w=800", "description": "Walk among the iconic graffiti meditation domes and join sacred river sunset chants."},
+
+            # Paris (France)
+            {"city": "Paris", "name": "Eiffel Tower Summit & Champagne", "category": "Sightseeing", "estimated_cost": 45.0, "duration_minutes": 150, "popularity_score": 99.0, "image_url": "https://images.unsplash.com/photo-1543349689-9a4d426bee8e?w=800", "description": "Glass elevator ascent to the summit for panoramic 360-degree views of the Parisian skyline."},
+            {"city": "Paris", "name": "Louvre Museum Masterpieces Guided Tour", "category": "Culture", "estimated_cost": 65.0, "duration_minutes": 180, "popularity_score": 97.0, "image_url": "https://images.unsplash.com/photo-1565099824688-e93eb20fe622?w=800", "description": "Skip-the-line guided access to the Mona Lisa, Venus de Milo, and Winged Victory."},
+            {"city": "Paris", "name": "Seine River Evening Dinner Cruise", "category": "Food", "estimated_cost": 95.0, "duration_minutes": 150, "popularity_score": 96.0, "image_url": "https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=800", "description": "3-course French gourmet meal gliding past illuminated bridges and Notre-Dame Cathedral."},
+            {"city": "Paris", "name": "Montmartre Bohemian Artists & Sacré-Cœur Walk", "category": "Culture", "estimated_cost": 25.0, "duration_minutes": 120, "popularity_score": 93.0, "image_url": "https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=800", "description": "Cobblestone alleys where Picasso and Van Gogh painted, with sweeping views over Paris."},
+
+            # Rome (Italy)
+            {"city": "Rome", "name": "Colosseum Arena Floor & Ancient Roman Forum VIP", "category": "Sightseeing", "estimated_cost": 55.0, "duration_minutes": 180, "popularity_score": 98.0, "image_url": "https://images.unsplash.com/photo-1552832230-c0197dd311b5?w=800", "description": "Walk directly where gladiators fought and explore the ruins of Julius Caesar's senate."},
+            {"city": "Rome", "name": "Vatican Museums, Sistine Chapel & St. Peter's Basilica", "category": "Culture", "estimated_cost": 70.0, "duration_minutes": 210, "popularity_score": 99.0, "image_url": "https://images.unsplash.com/photo-1552832230-c0197dd311b5?w=800", "description": "Michelangelo's ceiling frescoes and world's greatest Renaissance sculpture collection."},
+            {"city": "Rome", "name": "Trastevere Evening Street Food & Wine Walking Tour", "category": "Food", "estimated_cost": 60.0, "duration_minutes": 180, "popularity_score": 96.0, "image_url": "https://images.unsplash.com/photo-1552832230-c0197dd311b5?w=800", "description": "Authentic supplì, wood-fired Roman pizza, cacio e pepe pasta, and artisanal gelato."},
+
+            # Swiss Alps (Switzerland)
+            {"city": "Swiss Alps", "name": "Matterhorn Glacier Paradise 3S Cable Car", "category": "Sightseeing", "estimated_cost": 95.0, "duration_minutes": 240, "popularity_score": 99.0, "image_url": "https://images.unsplash.com/photo-1530122037265-a5f1f91d3b99?w=800", "description": "Ride Europe's highest 3S cableway to 3,883 meters overlooking 38 Alpine 4000-meter summits."},
+            {"city": "Swiss Alps", "name": "Jungfraujoch Top of Europe High-Speed Cogwheel Train", "category": "Adventure", "estimated_cost": 140.0, "duration_minutes": 360, "popularity_score": 98.0, "image_url": "https://images.unsplash.com/photo-1530122037265-a5f1f91d3b99?w=800", "description": "Travel inside the Eiger mountain to the glacier ice palace and Aletsch glacier viewpoint."},
+            {"city": "Swiss Alps", "name": "Interlaken Tandem Paragliding over Lake Brienz", "category": "Adventure", "estimated_cost": 160.0, "duration_minutes": 90, "popularity_score": 97.0, "image_url": "https://images.unsplash.com/photo-1530122037265-a5f1f91d3b99?w=800", "description": "Soar over snow-tipped mountain valleys with emerald glacier lakes beneath your feet."},
+
+            # Santorini (Greece)
+            {"city": "Santorini", "name": "Oia Sunset Luxury Catamaran Sailing & BBQ", "category": "Adventure", "estimated_cost": 110.0, "duration_minutes": 300, "popularity_score": 99.0, "image_url": "https://images.unsplash.com/photo-1570077188670-e3a8d69ac5ff?w=800", "description": "Sail to the volcanic hot springs, Red Beach, and watch the world-famous Oia sunset with Greek dining."},
+            {"city": "Santorini", "name": "Fira to Oia Caldera Cliffside Hike", "category": "Nature", "estimated_cost": 15.0, "duration_minutes": 210, "popularity_score": 95.0, "image_url": "https://images.unsplash.com/photo-1570077188670-e3a8d69ac5ff?w=800", "description": "10km panoramic walk on volcanic ridge lines overlooking the sunken caldera and whitewashed chapels."},
+
+            # Barcelona (Spain)
+            {"city": "Barcelona", "name": "Sagrada Família Fast-Track & Towers Entry", "category": "Sightseeing", "estimated_cost": 42.0, "duration_minutes": 120, "popularity_score": 99.0, "image_url": "https://images.unsplash.com/photo-1583422409516-2895a77efded?w=800", "description": "Antoni Gaudí's unfinished architectural marvel with stained-glass tree canopy pillars."},
+            {"city": "Barcelona", "name": "Park Güell & Gothic Quarter Tapas Experience", "category": "Food", "estimated_cost": 50.0, "duration_minutes": 240, "popularity_score": 96.0, "image_url": "https://images.unsplash.com/photo-1583422409516-2895a77efded?w=800", "description": "Mosaic dragon terraces followed by Iberian jamón, patatas bravas, and Catalan sangria."},
+
+            # Tokyo (Japan)
+            {"city": "Tokyo", "name": "Shinjuku Neon Alleyways & Izakaya Night Walk", "category": "Food", "estimated_cost": 55.0, "duration_minutes": 180, "popularity_score": 96.0, "image_url": "https://images.unsplash.com/photo-1503899036084-c55cdd92da26?w=800", "description": "Explore the vibrant alleyways of Kabukicho and Golden Gai with a local Tokyo insider."},
+            {"city": "Tokyo", "name": "Tsukiji Outer Market Sushi Masterclass", "category": "Food", "estimated_cost": 85.0, "duration_minutes": 150, "popularity_score": 98.0, "image_url": "https://images.unsplash.com/photo-1579871494447-9811cf80d66c?w=800", "description": "Master the art of authentic nigiri rolling from veteran master chefs using morning fresh catch."},
+            {"city": "Tokyo", "name": "teamLab Planets Immersive Digital Art Museum", "category": "Sightseeing", "estimated_cost": 38.0, "duration_minutes": 120, "popularity_score": 98.0, "image_url": "https://images.unsplash.com/photo-1503899036084-c55cdd92da26?w=800", "description": "Walk through water and light projections in an ethereal multisensory digital landscape."},
+
+            # Kyoto (Japan)
+            {"city": "Kyoto", "name": "Fushimi Inari 10,000 Vermilion Torii Gates Dawn Hike", "category": "Culture", "estimated_cost": 15.0, "duration_minutes": 180, "popularity_score": 99.0, "image_url": "https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?w=800", "description": "Peaceful sacred mountain path through endless orange gates dedicated to the Shinto deity Inari."},
+            {"city": "Kyoto", "name": "Arashiyama Bamboo Grove & Kinkaku-ji Golden Pavilion", "category": "Sightseeing", "estimated_cost": 25.0, "duration_minutes": 240, "popularity_score": 97.0, "image_url": "https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?w=800", "description": "Towering green bamboo stalks and the famous gold-leaf Zen temple reflecting on its mirror pond."},
+
+            # Bali (Indonesia)
+            {"city": "Bali", "name": "Mount Batur Sunrise Volcano Trek & Natural Hot Springs", "category": "Adventure", "estimated_cost": 50.0, "duration_minutes": 360, "popularity_score": 98.0, "image_url": "https://images.unsplash.com/photo-1537996194471-e657df975ab4?w=800", "description": "Early morning hike to watch sunrise above the clouds over Lake Batur followed by mineral hot springs."},
+            {"city": "Bali", "name": "Ubud Tegallalang Rice Terraces & Jungle Swing", "category": "Adventure", "estimated_cost": 25.0, "duration_minutes": 180, "popularity_score": 96.0, "image_url": "https://images.unsplash.com/photo-1537996194471-e657df975ab4?w=800", "description": "Iconic tiered green paddies, bird nests photo spots, and thrilling canopy swings over palm canyons."},
+            {"city": "Bali", "name": "Nusa Penida Kelingking 'T-Rex' Beach Day Tour", "category": "Nature", "estimated_cost": 65.0, "duration_minutes": 480, "popularity_score": 97.0, "image_url": "https://images.unsplash.com/photo-1537996194471-e657df975ab4?w=800", "description": "Speedboat to offshore island to view turquoise limestone cliff drop-offs and manta ray snorkeling."},
+
+            # Singapore
+            {"city": "Singapore", "name": "Gardens by the Bay Cloud Forest & Supertree Light Show", "category": "Sightseeing", "estimated_cost": 35.0, "duration_minutes": 180, "popularity_score": 98.0, "image_url": "https://images.unsplash.com/photo-1525625293386-3f8f99389edd?w=800", "description": "Indoor 35-meter waterfall dome and night synchronization light and music extravaganza."},
+            {"city": "Singapore", "name": "Marina Bay Sands SkyPark & Michelin Hawker Trail", "category": "Food", "estimated_cost": 45.0, "duration_minutes": 210, "popularity_score": 96.0, "image_url": "https://images.unsplash.com/photo-1525625293386-3f8f99389edd?w=800", "description": "57th-floor observation deck panorama followed by Maxwell Food Centre chicken rice and laksa."},
+
+            # Dubai (UAE)
+            {"city": "Dubai", "name": "Burj Khalifa Level 148 Sky & Desert Dune Safari", "category": "Sightseeing", "estimated_cost": 120.0, "duration_minutes": 360, "popularity_score": 97.0, "image_url": "https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=800", "description": "Observation deck entry followed by 4x4 dune bashing, falconry, and VIP Arabian BBQ camp."},
+            {"city": "Dubai", "name": "Dubai Marina Luxury Yacht Cruise & Swimming", "category": "Adventure", "estimated_cost": 85.0, "duration_minutes": 180, "popularity_score": 95.0, "image_url": "https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=800", "description": "Cruise past Palm Jumeirah and Atlantis resort with onboard refreshment and music."},
+
+            # New York (USA)
+            {"city": "New York", "name": "Summit One Vanderbilt Glass Skydeck", "category": "Sightseeing", "estimated_cost": 48.0, "duration_minutes": 120, "popularity_score": 98.0, "image_url": "https://images.unsplash.com/photo-1496442226666-8d4d0e62e6e9?w=800", "description": "Mirrored sky deck blending immersive art and breathtaking unobstructed Empire State views."},
+            {"city": "New York", "name": "Broadway Musical VIP Orchestra Seats", "category": "Culture", "estimated_cost": 140.0, "duration_minutes": 180, "popularity_score": 97.0, "image_url": "https://images.unsplash.com/photo-1496442226666-8d4d0e62e6e9?w=800", "description": "Award-winning live theatrical performance in the heart of Times Square theater district."},
+
+            # Sydney (Australia)
+            {"city": "Sydney", "name": "Sydney Harbour Bridge Dawn Climb", "category": "Adventure", "estimated_cost": 180.0, "duration_minutes": 210, "popularity_score": 99.0, "image_url": "https://images.unsplash.com/photo-1506973035872-a4ec16b8e8d9?w=800", "description": "Scale the iconic steel arches 134 meters above the water as dawn breaks over the Opera House."},
+            {"city": "Sydney", "name": "Bondi to Coogee Coastal Cliff Walk & Surf Lesson", "category": "Nature", "estimated_cost": 50.0, "duration_minutes": 240, "popularity_score": 95.0, "image_url": "https://images.unsplash.com/photo-1506973035872-a4ec16b8e8d9?w=800", "description": "6km cliff trail connecting turquoise Pacific ocean beaches and beginner surf coaching."}
+        ]
+
+        for act in activities_data:
+            city_id = created_cities.get(act["city"])
+            if city_id:
+                existing_act = db.query(Activity).filter(Activity.city_id == city_id, Activity.name == act["name"]).first()
+                if not existing_act:
                     activity = Activity(
                         city_id=city_id,
                         name=act["name"],
@@ -191,132 +687,183 @@ def seed_database():
                         description=act["description"]
                     )
                     db.add(activity)
+                else:
+                    existing_act.category = act["category"]
+                    existing_act.estimated_cost = act["estimated_cost"]
+                    existing_act.duration_minutes = act["duration_minutes"]
+                    existing_act.popularity_score = act["popularity_score"]
+                    existing_act.image_url = act["image_url"]
+                    existing_act.description = act["description"]
 
-            db.commit()
-            print(f"[SUCCESS] Seeded {len(activities_data)} Activities")
+        db.commit()
+        print(f"[SUCCESS] Seeded/Verified {len(activities_data)} Curated Activities")
 
-        # 4. Seed Demo Trip if none exists for demo user
-        if db.query(Trip).filter(Trip.user_id == demo_user_id).count() == 0:
-            paris_city = db.query(City).filter(City.name == "Paris").first()
-            rome_city = db.query(City).filter(City.name == "Rome").first()
+        # 4. Multi-City Trips Seeding (Demo User Trips with Itinerary Items, Stops, Expenses & Shares)
+        today = date.today()
 
-            today = date.today()
-            start_trip_date = today + timedelta(days=14)
-            end_trip_date = today + timedelta(days=21)
-
-            demo_trip = Trip(
+        # Trip 1: Grand Royal Rajasthan & Mughal Heritage
+        t1 = db.query(Trip).filter(Trip.user_id == demo_user_id, Trip.name.like("%Rajasthan%")).first()
+        if not t1:
+            t1 = Trip(
                 user_id=demo_user_id,
-                name="Grand European Highlights: Paris & Rome",
-                description="A curated 7-day adventure exploring art, architecture, and culinary treasures in Paris and Rome.",
-                cover_image_url="https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=1200&auto=format&fit=crop&q=80",
-                start_date=start_trip_date,
-                end_date=end_trip_date,
+                name="Grand Royal Rajasthan & Mughal Heritage",
+                description="An epic 8-day expedition across Pink City palaces in Jaipur, sunrise at the Taj Mahal in Agra, and romantic Lake Pichola in Udaipur.",
+                cover_image_url="https://images.unsplash.com/photo-1477587458883-47145ed94245?w=1200&auto=format&fit=crop&q=80",
+                start_date=today + timedelta(days=5),
+                end_date=today + timedelta(days=13),
                 status="upcoming",
                 is_public=True
             )
-            db.add(demo_trip)
+            db.add(t1)
             db.flush()
 
-            # Add Stop 1: Paris
-            stop1 = TripStop(
-                trip_id=demo_trip.id,
-                city_id=paris_city.id if paris_city else "city-1",
-                arrival_date=start_trip_date,
-                departure_date=start_trip_date + timedelta(days=3),
-                order_index=1,
-                budget=850.0,
-                notes="Staying at Le Marais boutique hotel"
-            )
-            db.add(stop1)
-            db.flush()
+            # Stops for Trip 1
+            jaipur_id = created_cities.get("Jaipur")
+            agra_id = created_cities.get("Agra")
+            udaipur_id = created_cities.get("Udaipur")
 
-            # Add Stop 2: Rome
-            stop2 = TripStop(
-                trip_id=demo_trip.id,
-                city_id=rome_city.id if rome_city else "city-2",
-                arrival_date=start_trip_date + timedelta(days=4),
-                departure_date=end_trip_date,
-                order_index=2,
-                budget=700.0,
-                notes="Flight from CDG to FCO, staying near Pantheon"
-            )
-            db.add(stop2)
-            db.flush()
+            if jaipur_id:
+                s1 = TripStop(trip_id=t1.id, city_id=jaipur_id, arrival_date=today + timedelta(days=5), departure_date=today + timedelta(days=8), order_index=1, budget=750.0, notes="Stay in historic haveli near Amer")
+                db.add(s1)
+                db.flush()
+                db.add(ItineraryItem(trip_stop_id=s1.id, item_type="activity", title="Amber Fort & Sheesh Mahal Exploration", date=today + timedelta(days=6), start_time=time(9, 30), end_time=time(12, 30), estimated_cost=25.0, order_index=1))
+                db.add(ItineraryItem(trip_stop_id=s1.id, item_type="activity", title="Hawa Mahal & City Palace Royal Walk", date=today + timedelta(days=6), start_time=time(14, 0), end_time=time(17, 0), estimated_cost=20.0, order_index=2))
+                db.add(ItineraryItem(trip_stop_id=s1.id, item_type="activity", title="Chokhi Dhani Rajasthani Feast & Folk Dance", date=today + timedelta(days=7), start_time=time(19, 0), end_time=time(22, 30), estimated_cost=30.0, order_index=3))
 
-            # Add Itinerary Items for Paris
-            db.add(ItineraryItem(
-                trip_stop_id=stop1.id,
-                item_type="activity",
-                title="Eiffel Tower Summit & Champagne",
-                description="Ascend the Eiffel Tower during sunset.",
-                date=start_trip_date,
-                start_time=time(17, 30),
-                end_time=time(20, 0),
-                estimated_cost=45.0,
-                order_index=1
-            ))
-            db.add(ItineraryItem(
-                trip_stop_id=stop1.id,
-                item_type="activity",
-                title="Louvre Museum Guided Tour",
-                description="Explore Mona Lisa and classic French art.",
-                date=start_trip_date + timedelta(days=1),
-                start_time=time(10, 0),
-                end_time=time(13, 0),
-                estimated_cost=65.0,
-                order_index=1
-            ))
+            if agra_id:
+                s2 = TripStop(trip_id=t1.id, city_id=agra_id, arrival_date=today + timedelta(days=8), departure_date=today + timedelta(days=10), order_index=2, budget=450.0, notes="Early sunrise entry to Taj Mahal")
+                db.add(s2)
+                db.flush()
+                db.add(ItineraryItem(trip_stop_id=s2.id, item_type="activity", title="Taj Mahal Sunrise Guided VIP Tour", date=today + timedelta(days=9), start_time=time(6, 0), end_time=time(9, 30), estimated_cost=35.0, order_index=1))
+                db.add(ItineraryItem(trip_stop_id=s2.id, item_type="activity", title="Agra Fort & Mughal Empire Heritage Trail", date=today + timedelta(days=9), start_time=time(11, 0), end_time=time(13, 30), estimated_cost=22.0, order_index=2))
 
-            # Add Itinerary Items for Rome
-            db.add(ItineraryItem(
-                trip_stop_id=stop2.id,
-                item_type="activity",
-                title="Colosseum Arena Floor & Roman Forum",
-                description="Morning guided tour through ancient ruins.",
-                date=start_trip_date + timedelta(days=4),
-                start_time=time(9, 30),
-                end_time=time(12, 30),
-                estimated_cost=50.0,
-                order_index=1
-            ))
+            if udaipur_id:
+                s3 = TripStop(trip_id=t1.id, city_id=udaipur_id, arrival_date=today + timedelta(days=10), departure_date=today + timedelta(days=13), order_index=3, budget=650.0, notes="Lake view hotel room")
+                db.add(s3)
+                db.flush()
+                db.add(ItineraryItem(trip_stop_id=s3.id, item_type="activity", title="City Palace & Lake Pichola Sunset Boat Cruise", date=today + timedelta(days=11), start_time=time(15, 30), end_time=time(18, 30), estimated_cost=32.0, order_index=1))
+                db.add(ItineraryItem(trip_stop_id=s3.id, item_type="activity", title="Bagore Ki Haveli Dharohar Dance Performance", date=today + timedelta(days=11), start_time=time(19, 0), end_time=time(20, 30), estimated_cost=15.0, order_index=2))
 
-            # Add Expenses
-            db.add(TripExpense(
-                trip_id=demo_trip.id,
-                category="accommodation",
-                description="Paris 3-night hotel reservation",
-                amount=450.0,
-                expense_date=start_trip_date
-            ))
-            db.add(TripExpense(
-                trip_id=demo_trip.id,
-                category="transport",
-                description="Flight Paris to Rome",
-                amount=120.0,
-                expense_date=start_trip_date + timedelta(days=4)
-            ))
+            # Categorized Expenses for Trip 1
+            db.add(TripExpense(trip_id=t1.id, category="Transport", description="Interstate AC Train & Private Chauffeur", amount=280.0, expense_date=today + timedelta(days=5)))
+            db.add(TripExpense(trip_id=t1.id, category="Accommodation", description="Heritage Havelis & Lake Pichola Resort", amount=620.0, expense_date=today + timedelta(days=5)))
+            db.add(TripExpense(trip_id=t1.id, category="Food", description="Royal Rajasthani Thali & Rooftop Dinners", amount=220.0, expense_date=today + timedelta(days=6)))
+            db.add(TripExpense(trip_id=t1.id, category="Activities", description="Monuments, Guides & Sunset Boat Passes", amount=179.0, expense_date=today + timedelta(days=6)))
 
-            # Add Share Link
-            db.add(TripShare(
-                trip_id=demo_trip.id,
-                share_token="europe-demo-trip-2026",
-                is_active=True
-            ))
-
-            # Add Community Post
-            db.add(CommunityPost(
-                user_id=demo_user_id,
-                trip_id=demo_trip.id,
-                title="Secret vantage points for sunset in Montmartre and Trastevere",
-                content="Here are my top hidden spots away from heavy crowds when you visit Paris and Rome. Grab fresh pastries from local boulangeries and head up to Square Marcel Bleustein Blanchet for uninterrupted Eiffel Tower panoramas!",
-                image_url="https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=800&auto=format&fit=crop&q=80",
-                likes_count=42
-            ))
-
+            # Share token
+            db.add(TripShare(trip_id=t1.id, share_token=str(uuid.uuid4())[:12], is_active=True))
             db.commit()
-            print("[SUCCESS] Seeded Sample Multi-City Demo Trip and Community Post")
+            print("[SUCCESS] Seeded Grand Rajasthan Trip with Stops, Items & Expenses")
 
-        print("[COMPLETE] Database initialization and seeding successful!")
+        # Trip 2: European Romance: Paris, Swiss Alps & Rome
+        t2 = db.query(Trip).filter(Trip.user_id == demo_user_id, Trip.name.like("%European%")).first()
+        if not t2:
+            t2 = Trip(
+                user_id=demo_user_id,
+                name="European Grand Tour: Paris, Swiss Alps & Rome",
+                description="Classic European capitals and majestic mountain peaks: Eiffel Tower champagne, Swiss 3S cableways, and ancient Colosseum arena floor.",
+                cover_image_url="https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=1200&auto=format&fit=crop&q=80",
+                start_date=today + timedelta(days=25),
+                end_date=today + timedelta(days=36),
+                status="upcoming",
+                is_public=True
+            )
+            db.add(t2)
+            db.flush()
+
+            paris_id = created_cities.get("Paris")
+            swiss_id = created_cities.get("Swiss Alps")
+            rome_id = created_cities.get("Rome")
+
+            if paris_id:
+                sp1 = TripStop(trip_id=t2.id, city_id=paris_id, arrival_date=today + timedelta(days=25), departure_date=today + timedelta(days=29), order_index=1, budget=1200.0, notes="Stay near Le Marais")
+                db.add(sp1)
+                db.flush()
+                db.add(ItineraryItem(trip_stop_id=sp1.id, item_type="activity", title="Eiffel Tower Summit & Champagne", date=today + timedelta(days=26), start_time=time(10, 0), end_time=time(12, 30), estimated_cost=45.0, order_index=1))
+                db.add(ItineraryItem(trip_stop_id=sp1.id, item_type="activity", title="Louvre Museum Masterpieces Guided Tour", date=today + timedelta(days=27), start_time=time(14, 0), end_time=time(17, 0), estimated_cost=65.0, order_index=2))
+                db.add(ItineraryItem(trip_stop_id=sp1.id, item_type="activity", title="Seine River Evening Dinner Cruise", date=today + timedelta(days=27), start_time=time(19, 30), end_time=time(22, 0), estimated_cost=95.0, order_index=3))
+
+            if swiss_id:
+                sp2 = TripStop(trip_id=t2.id, city_id=swiss_id, arrival_date=today + timedelta(days=29), departure_date=today + timedelta(days=32), order_index=2, budget=1400.0, notes="Zermatt Chalet")
+                db.add(sp2)
+                db.flush()
+                db.add(ItineraryItem(trip_stop_id=sp2.id, item_type="activity", title="Matterhorn Glacier Paradise 3S Cable Car", date=today + timedelta(days=30), start_time=time(9, 0), end_time=time(14, 0), estimated_cost=95.0, order_index=1))
+                db.add(ItineraryItem(trip_stop_id=sp2.id, item_type="activity", title="Interlaken Tandem Paragliding over Lake Brienz", date=today + timedelta(days=31), start_time=time(11, 0), end_time=time(13, 0), estimated_cost=160.0, order_index=2))
+
+            if rome_id:
+                sp3 = TripStop(trip_id=t2.id, city_id=rome_id, arrival_date=today + timedelta(days=32), departure_date=today + timedelta(days=36), order_index=3, budget=950.0, notes="Near Pantheon")
+                db.add(sp3)
+                db.flush()
+                db.add(ItineraryItem(trip_stop_id=sp3.id, item_type="activity", title="Colosseum Arena Floor & Ancient Roman Forum VIP", date=today + timedelta(days=33), start_time=time(9, 30), end_time=time(13, 0), estimated_cost=55.0, order_index=1))
+                db.add(ItineraryItem(trip_stop_id=sp3.id, item_type="activity", title="Vatican Museums, Sistine Chapel & St. Peter's", date=today + timedelta(days=34), start_time=time(13, 30), end_time=time(17, 30), estimated_cost=70.0, order_index=2))
+                db.add(ItineraryItem(trip_stop_id=sp3.id, item_type="activity", title="Trastevere Evening Street Food & Wine Walking Tour", date=today + timedelta(days=34), start_time=time(19, 0), end_time=time(22, 0), estimated_cost=60.0, order_index=3))
+
+            # Expenses
+            db.add(TripExpense(trip_id=t2.id, category="Transport", description="Eurostar & Swiss Scenic Rail Passes", amount=620.0, expense_date=today + timedelta(days=25)))
+            db.add(TripExpense(trip_id=t2.id, category="Accommodation", description="Boutique Hotels & Swiss Alpine Chalet", amount=1450.0, expense_date=today + timedelta(days=25)))
+            db.add(TripExpense(trip_id=t2.id, category="Food", description="French Bistros, Swiss Fondue & Roman Trattorias", amount=580.0, expense_date=today + timedelta(days=26)))
+            db.add(TripExpense(trip_id=t2.id, category="Activities", description="Cableway, Museums & Arena Floor Tickets", amount=585.0, expense_date=today + timedelta(days=26)))
+
+            db.add(TripShare(trip_id=t2.id, share_token="europe-vip-2026", is_active=True))
+            db.commit()
+            print("[SUCCESS] Seeded European Grand Tour Trip")
+
+        # 5. Seed Community Hub Posts with authentic stories & traveler insights
+        community_posts_data = [
+            {
+                "user_id": demo_user_id,
+                "title": "Secret Sunset Spot in Oia, Santorini Without the Crowds",
+                "content": "Most tourists crowd around the Oia Castle ruins, but if you walk down toward the windmills and turn left behind the old cliffside church, there is a secluded stone terrace with direct unobstructed golden hour views and zero crowds! Bring local Greek wine.",
+                "image_url": "https://images.unsplash.com/photo-1570077188670-e3a8d69ac5ff?w=800",
+                "likes_count": 48,
+                "tags": "Santorini,Greece,Sunset,HiddenGems"
+            },
+            {
+                "user_id": demo_user_id,
+                "title": "Why Visiting the White Desert in Rann of Kutch during Full Moon is Magical",
+                "content": "The salt plains reflect the moonlight so intensely that the entire earth glows like silver snow. Make sure to stay inside the tent city during Rann Utsav for the folk music and hot Kutchi kadhi.",
+                "image_url": "https://images.unsplash.com/photo-1609137144813-7d9921338f24?w=800",
+                "likes_count": 76,
+                "tags": "India,Gujarat,Kutch,DesertSafari"
+            },
+            {
+                "user_id": demo_user_id,
+                "title": "How to do 48 Hours in Tokyo on a Smart Budget",
+                "content": "Use the 72-Hour Tokyo Subway Pass ($11), eat at Tsukiji outer market for breakfast ($8), and don't miss the free panoramic observation deck at Tokyo Metropolitan Government Building instead of paying $30 for SkyTree.",
+                "image_url": "https://images.unsplash.com/photo-1503899036084-c55cdd92da26?w=800",
+                "likes_count": 92,
+                "tags": "Tokyo,Japan,BudgetTravel,SmartTips"
+            },
+            {
+                "user_id": demo_user_id,
+                "title": "Glacier Express Train in Switzerland: Left or Right Side Window?",
+                "content": "Pro-tip: Sit on the right-hand side when traveling from Zermatt to St. Moritz! You get the iconic view crossing the Landwasser Viaduct curve over the gorge perfectly centered in your panoramic window.",
+                "image_url": "https://images.unsplash.com/photo-1530122037265-a5f1f91d3b99?w=800",
+                "likes_count": 64,
+                "tags": "Switzerland,Alps,GlacierExpress,ScenicRail"
+            }
+        ]
+
+        for p_data in community_posts_data:
+            existing_post = db.query(CommunityPost).filter(CommunityPost.title == p_data["title"]).first()
+            if not existing_post:
+                post = CommunityPost(
+                    user_id=p_data["user_id"],
+                    title=p_data["title"],
+                    content=p_data["content"],
+                    image_url=p_data["image_url"],
+                    likes_count=p_data["likes_count"]
+                )
+                db.add(post)
+
+        db.commit()
+        print(f"[SUCCESS] Seeded {len(community_posts_data)} Community Stories")
+        print("[ALL COMPLETE] Database fully seeded with rich large-scale travel dataset!")
+
+    except Exception as e:
+        db.rollback()
+        print(f"[ERROR] Database seeding failed: {e}")
+        raise
     finally:
         db.close()
 

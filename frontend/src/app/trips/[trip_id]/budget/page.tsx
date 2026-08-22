@@ -16,7 +16,12 @@ import {
   Utensils,
   Plane,
   Home,
-  Compass
+  Compass,
+  Crown,
+  Sparkles,
+  Users,
+  Download,
+  Calculator
 } from "lucide-react";
 import { ApiClient } from "@/lib/api";
 import { BudgetSummary, TripExpense } from "@/lib/types";
@@ -33,6 +38,7 @@ export default function TripBudgetPage() {
   const [expenses, setExpenses] = useState<TripExpense[]>([]);
   const [isAddExpenseModalOpen, setIsAddExpenseModalOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+  const [travelerCount, setTravelerCount] = useState(2);
 
   // Expense form
   const [expCategory, setExpCategory] = useState("transport");
@@ -91,17 +97,34 @@ export default function TripBudgetPage() {
     }
   };
 
+  const exportCSV = () => {
+    const rows = [
+      ["Category", "Description", "Date", "Amount (USD)"],
+      ...expenses.map((e) => [e.category, e.description || "", e.expense_date || "", String(e.amount)])
+    ];
+    const csvContent = "data:text/csv;charset=utf-8," + rows.map((r) => r.join(",")).join("\n");
+    const encodedUri = encodeURI(csvContent);
+    const link = document.createElement("a");
+    link.setAttribute("href", encodedUri);
+    link.setAttribute("download", `GlobeTrotter_Trip_${tripId}_Expenses.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
   if (isLoading || !budget) {
-    return <div className="py-20 text-center text-slate-400 text-xs">Calculating budget...</div>;
+    return <div className="py-20 text-center text-slate-400 text-xs">Calculating VIP budget & metrics...</div>;
   }
 
+  const splitAmount = travelerCount > 0 ? (budget.total / travelerCount).toFixed(2) : budget.total;
+
   const categoryItems = [
-    { key: "transport", label: "Transport & Transit", amount: budget.transport, icon: Plane, color: "bg-cyan-500", percent: budget.category_percentages.transport || 0 },
-    { key: "accommodation", label: "Stays & Hotels", amount: budget.accommodation, icon: Home, color: "bg-indigo-500", percent: budget.category_percentages.accommodation || 0 },
-    { key: "food", label: "Food & Dining", amount: budget.food, icon: Utensils, color: "bg-amber-500", percent: budget.category_percentages.food || 0 },
-    { key: "activities", label: "Tours & Sights", amount: budget.activities, icon: Compass, color: "bg-brand-500", percent: budget.category_percentages.activities || 0 },
-    { key: "shopping", label: "Shopping & Souvenirs", amount: budget.shopping, icon: CreditCard, color: "bg-pink-500", percent: budget.category_percentages.shopping || 0 },
-    { key: "other", label: "Other / Misc", amount: budget.other, icon: DollarSign, color: "bg-slate-500", percent: budget.category_percentages.other || 0 },
+    { key: "transport", label: "Transport & Transit", amount: budget.transport, icon: Plane, color: "bg-royal-500", textCol: "text-royal-400", percent: budget.category_percentages.transport || 0 },
+    { key: "accommodation", label: "Luxury Stays & Hotels", amount: budget.accommodation, icon: Home, color: "bg-gold-500", textCol: "text-gold-400", percent: budget.category_percentages.accommodation || 0 },
+    { key: "food", label: "Fine Dining & Food", amount: budget.food, icon: Utensils, color: "bg-accent-500", textCol: "text-accent-400", percent: budget.category_percentages.food || 0 },
+    { key: "activities", label: "Tours & Sights", amount: budget.activities, icon: Compass, color: "bg-brand-500", textCol: "text-brand-400", percent: budget.category_percentages.activities || 0 },
+    { key: "shopping", label: "Shopping & Souvenirs", amount: budget.shopping, icon: CreditCard, color: "bg-pink-500", textCol: "text-pink-400", percent: budget.category_percentages.shopping || 0 },
+    { key: "other", label: "Other / Misc", amount: budget.other, icon: DollarSign, color: "bg-slate-500", textCol: "text-slate-400", percent: budget.category_percentages.other || 0 },
   ];
 
   return (
@@ -112,7 +135,7 @@ export default function TripBudgetPage() {
           <div className="flex items-center gap-2 mb-1">
             <Link
               href={`/trips/${tripId}`}
-              className="text-xs text-brand-400 hover:text-brand-300 font-semibold flex items-center gap-1"
+              className="text-xs text-gold-400 hover:text-gold-300 font-bold flex items-center gap-1"
             >
               <ArrowLeft className="w-3.5 h-3.5" /> Back to Itinerary
             </Link>
@@ -123,42 +146,90 @@ export default function TripBudgetPage() {
           </p>
         </div>
 
-        <Button
-          variant="primary"
-          size="sm"
-          onClick={() => setIsAddExpenseModalOpen(true)}
-          className="self-start sm:self-auto"
-        >
-          <Plus className="w-4 h-4 mr-1" />
-          <span>Log Custom Expense</span>
-        </Button>
+        <div className="flex items-center gap-2 self-start sm:self-auto">
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={exportCSV}
+            className="text-xs font-bold"
+          >
+            <Download className="w-3.5 h-3.5 mr-1" />
+            <span>Export CSV</span>
+          </Button>
+          <Button
+            variant="gold"
+            size="sm"
+            onClick={() => setIsAddExpenseModalOpen(true)}
+          >
+            <Plus className="w-4 h-4 mr-1" />
+            <span>Log Custom Expense</span>
+          </Button>
+        </div>
       </div>
 
-      {/* Overview Stat Cards (Mockup Screen 9) */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-        <div className="glass-card rounded-2xl p-6 border border-slate-800 space-y-2">
+      {/* Overview Stat Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-4 gap-6">
+        <div className="glass-card rounded-3xl p-6 border border-white/10 space-y-2 hover:border-gold-500/40">
           <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Total Estimated Cost</span>
-          <div className="text-3xl font-black text-emerald-400">${budget.total}</div>
-          <span className="text-[11px] text-slate-500">Across all {budget.days} days of the trip</span>
+          <div className="text-3xl font-black text-gold-400">${budget.total}</div>
+          <span className="text-[11px] text-slate-400">Across all {budget.days} days of the trip</span>
         </div>
 
-        <div className="glass-card rounded-2xl p-6 border border-slate-800 space-y-2">
+        <div className="glass-card rounded-3xl p-6 border border-white/10 space-y-2 hover:border-brand-500/40">
           <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Average Spend / Day</span>
           <div className="text-3xl font-black text-brand-300">${budget.average_per_day}</div>
-          <span className="text-[11px] text-slate-500">Duration: {budget.days} Days</span>
+          <span className="text-[11px] text-slate-400">Duration: {budget.days} Days</span>
         </div>
 
-        <div className="glass-card rounded-2xl p-6 border border-slate-800 space-y-2">
+        <div className="glass-card rounded-3xl p-6 border border-white/10 space-y-2 hover:border-royal-500/40">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Cost / Traveler</span>
+            <span className="text-[10px] text-gold-400 font-bold">{travelerCount} Persons</span>
+          </div>
+          <div className="text-3xl font-black text-royal-300">${splitAmount}</div>
+          <span className="text-[11px] text-slate-400">Even split calculation</span>
+        </div>
+
+        <div className="glass-card rounded-3xl p-6 border border-white/10 space-y-2 hover:border-accent-500/40">
           <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Expenses Logged</span>
           <div className="text-3xl font-black text-accent-400">{expenses.length} Records</div>
-          <span className="text-[11px] text-slate-500">Manual bookings and receipts</span>
+          <span className="text-[11px] text-slate-400">Manual bookings and receipts</span>
+        </div>
+      </div>
+
+      {/* Group Cost Splitting Calculator */}
+      <div className="glass-panel rounded-3xl p-6 border border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-xl">
+        <div className="flex items-center space-x-3 text-center sm:text-left">
+          <div className="w-10 h-10 rounded-xl bg-gold-500/20 text-gold-400 flex items-center justify-center font-bold">
+            <Calculator className="w-5 h-5" />
+          </div>
+          <div>
+            <h4 className="text-sm font-bold text-white">Group Cost Splitting Simulator</h4>
+            <p className="text-xs text-slate-400">Adjust the number of traveling companions to distribute estimated total expenses.</p>
+          </div>
+        </div>
+
+        <div className="flex items-center space-x-3 shrink-0">
+          <button
+            onClick={() => setTravelerCount((c) => Math.max(1, c - 1))}
+            className="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-bold"
+          >
+            -
+          </button>
+          <span className="text-sm font-black text-gold-400">{travelerCount} Travelers</span>
+          <button
+            onClick={() => setTravelerCount((c) => c + 1)}
+            className="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-bold"
+          >
+            +
+          </button>
         </div>
       </div>
 
       {/* Category Cost Breakdown Progress Bars */}
-      <div className="glass-panel rounded-2xl p-6 sm:p-8 border border-slate-800 space-y-6">
+      <div className="glass-panel rounded-3xl p-6 sm:p-8 border border-white/10 space-y-6 shadow-xl">
         <h2 className="text-lg font-bold text-white tracking-tight flex items-center gap-2">
-          <PieChart className="w-5 h-5 text-brand-400" />
+          <PieChart className="w-5 h-5 text-gold-400" />
           <span>Category-Wise Spending Allocation</span>
         </h2>
 
@@ -168,16 +239,16 @@ export default function TripBudgetPage() {
             return (
               <div
                 key={cat.key}
-                className="bg-slate-900/80 rounded-xl p-4 border border-slate-800/80 space-y-3"
+                className="bg-slate-900/85 rounded-2xl p-4.5 border border-white/10 space-y-3 hover:border-slate-700 transition-all"
               >
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center space-x-2">
-                    <div className={`p-1.5 rounded-lg ${cat.color}/20 text-white`}>
+                  <div className="flex items-center space-x-2.5">
+                    <div className={`p-2 rounded-xl ${cat.color}/20 text-white`}>
                       <Icon className="w-4 h-4" />
                     </div>
                     <span className="text-xs font-bold text-slate-200">{cat.label}</span>
                   </div>
-                  <span className="text-sm font-bold text-white">${cat.amount}</span>
+                  <span className="text-sm font-black text-white">${cat.amount}</span>
                 </div>
 
                 {/* Progress bar */}
@@ -197,16 +268,16 @@ export default function TripBudgetPage() {
       </div>
 
       {/* Logged Trip Expenses Table */}
-      <div className="glass-panel rounded-2xl p-6 sm:p-8 border border-slate-800 space-y-4">
+      <div className="glass-panel rounded-3xl p-6 sm:p-8 border border-white/10 space-y-4 shadow-xl">
         <div className="flex items-center justify-between">
           <h3 className="text-base font-bold text-white">Custom Trip Expense Records</h3>
           <Button
             variant="outline"
             size="sm"
             onClick={() => setIsAddExpenseModalOpen(true)}
-            className="text-xs"
+            className="text-xs font-bold"
           >
-            <Plus className="w-3.5 h-3.5 mr-1" />
+            <Plus className="w-3.5 h-3.5 mr-1 text-gold-400" />
             <span>Add Expense</span>
           </Button>
         </div>
@@ -220,26 +291,26 @@ export default function TripBudgetPage() {
             <table className="w-full text-left text-xs">
               <thead className="border-b border-slate-800 text-slate-400 uppercase tracking-wider">
                 <tr>
-                  <th className="py-2.5 px-3">Category</th>
-                  <th className="py-2.5 px-3">Description</th>
-                  <th className="py-2.5 px-3">Date</th>
-                  <th className="py-2.5 px-3 text-right">Amount</th>
-                  <th className="py-2.5 px-3 text-right">Action</th>
+                  <th className="py-3 px-3.5">Category</th>
+                  <th className="py-3 px-3.5">Description</th>
+                  <th className="py-3 px-3.5">Date</th>
+                  <th className="py-3 px-3.5 text-right">Amount</th>
+                  <th className="py-3 px-3.5 text-right">Action</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-800/60">
                 {expenses.map((exp) => (
-                  <tr key={exp.id} className="hover:bg-slate-900/40">
-                    <td className="py-3 px-3">
-                      <span className="capitalize font-semibold text-slate-300">{exp.category}</span>
+                  <tr key={exp.id} className="hover:bg-slate-900/50 transition-colors">
+                    <td className="py-3.5 px-3.5">
+                      <span className="capitalize font-bold text-slate-200">{exp.category}</span>
                     </td>
-                    <td className="py-3 px-3 text-slate-400">{exp.description || "-"}</td>
-                    <td className="py-3 px-3 text-slate-400">{exp.expense_date || "-"}</td>
-                    <td className="py-3 px-3 text-right font-bold text-emerald-400">${exp.amount}</td>
-                    <td className="py-3 px-3 text-right">
+                    <td className="py-3.5 px-3.5 text-slate-300">{exp.description || "-"}</td>
+                    <td className="py-3.5 px-3.5 text-slate-400">{exp.expense_date || "-"}</td>
+                    <td className="py-3.5 px-3.5 text-right font-black text-gold-400">${exp.amount}</td>
+                    <td className="py-3.5 px-3.5 text-right">
                       <button
                         onClick={() => handleDeleteExpense(exp.id)}
-                        className="text-slate-500 hover:text-red-400 p-1"
+                        className="text-slate-500 hover:text-red-400 p-1.5 rounded-lg hover:bg-slate-800 transition-colors"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -266,7 +337,7 @@ export default function TripBudgetPage() {
             <select
               value={expCategory}
               onChange={(e) => setExpCategory(e.target.value)}
-              className="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-brand-500"
+              className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-gold-500"
             >
               <option value="transport">Transport (Flights, Train, Taxi)</option>
               <option value="accommodation">Accommodation / Hotel</option>
@@ -304,7 +375,7 @@ export default function TripBudgetPage() {
             <Button type="button" variant="ghost" onClick={() => setIsAddExpenseModalOpen(false)}>
               Cancel
             </Button>
-            <Button type="submit" variant="primary">
+            <Button type="submit" variant="gold">
               Save Expense
             </Button>
           </div>

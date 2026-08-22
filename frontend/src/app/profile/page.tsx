@@ -1,13 +1,14 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { User, Mail, Phone, MapPin, Edit3, Save, Calendar, Compass } from "lucide-react";
+import { User, Mail, Phone, MapPin, Edit3, Save, Calendar, Compass, Crown } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
 import { ApiClient } from "@/lib/api";
 import { Trip } from "@/lib/types";
 import { TripCard } from "@/components/trips/TripCard";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
+import { Badge } from "@/components/ui/Badge";
 
 export default function ProfilePage() {
   const { user, updateUser } = useAuth();
@@ -43,19 +44,25 @@ export default function ProfilePage() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10 animate-fade-in">
-      {/* Profile Overview Card (Mockup Screen 7) */}
-      <div className="glass-panel rounded-3xl p-6 sm:p-8 border border-slate-800 shadow-xl">
+      {/* Profile Overview Card */}
+      <div className="glass-panel rounded-3xl p-6 sm:p-8 border border-white/10 shadow-2xl">
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
           <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6 text-center sm:text-left">
-            <img
-              src={user?.avatar_url || "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300"}
-              alt={user?.full_name || "Profile"}
-              className="w-24 h-24 rounded-2xl object-cover border-2 border-brand-500/60 shadow-lg shadow-brand-500/20"
-            />
+            <div className="relative">
+              <img
+                src={user?.avatar_url || "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300"}
+                alt={user?.full_name || "Profile"}
+                className="w-24 h-24 rounded-3xl object-cover border-2 border-gold-400/80 shadow-lg shadow-gold-500/20"
+              />
+              <Crown className="w-6 h-6 text-gold-400 absolute -top-2 -right-2 drop-shadow-md" />
+            </div>
             <div className="space-y-1.5">
-              <h1 className="text-2xl sm:text-3xl font-black text-white">{user?.full_name || "Explorer"}</h1>
-              <p className="text-xs text-brand-400 font-medium">{user?.email}</p>
-              <div className="flex flex-wrap items-center justify-center sm:justify-start gap-4 text-xs text-slate-400 pt-1">
+              <div className="flex items-center justify-center sm:justify-start gap-2">
+                <h1 className="text-2xl sm:text-3xl font-black text-white">{user?.full_name || "Explorer"}</h1>
+                <Badge variant="gold">VIP Traveler</Badge>
+              </div>
+              <p className="text-xs text-gold-400 font-bold">{user?.email}</p>
+              <div className="flex flex-wrap items-center justify-center sm:justify-start gap-4 text-xs text-slate-300 pt-1">
                 {user?.city && (
                   <span className="flex items-center gap-1">
                     <MapPin className="w-3.5 h-3.5 text-brand-400" />
@@ -64,7 +71,7 @@ export default function ProfilePage() {
                 )}
                 {user?.phone && (
                   <span className="flex items-center gap-1">
-                    <Phone className="w-3.5 h-3.5 text-accent-400" />
+                    <Phone className="w-3.5 h-3.5 text-gold-400" />
                     {user.phone}
                   </span>
                 )}
@@ -76,6 +83,7 @@ export default function ProfilePage() {
             variant={isEditing ? "secondary" : "outline"}
             size="sm"
             onClick={() => setIsEditing(!isEditing)}
+            className="text-xs font-bold"
           >
             <Edit3 className="w-4 h-4 mr-1.5" />
             <span>{isEditing ? "Close Edit" : "Edit Profile"}</span>
@@ -84,7 +92,7 @@ export default function ProfilePage() {
 
         {/* Edit Form */}
         {isEditing && (
-          <form onSubmit={handleSave} className="mt-8 pt-6 border-t border-slate-800 grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <form onSubmit={handleSave} className="mt-8 pt-6 border-t border-slate-800 grid grid-cols-1 sm:grid-cols-2 gap-4 animate-fade-in">
             <Input
               label="Full Name"
               value={formData.full_name}
@@ -107,7 +115,7 @@ export default function ProfilePage() {
               onChange={(e) => setFormData({ ...formData, country: e.target.value })}
             />
             <div className="sm:col-span-2 flex justify-end">
-              <Button type="submit" variant="primary" size="sm">
+              <Button type="submit" variant="gold" size="sm">
                 <Save className="w-4 h-4 mr-1.5" />
                 <span>Save Profile Changes</span>
               </Button>
@@ -116,12 +124,12 @@ export default function ProfilePage() {
         )}
       </div>
 
-      {/* Preplanned Trips Section (Mockup Screen 7) */}
+      {/* Preplanned Trips Section */}
       <div className="space-y-4">
         <div className="border-b border-slate-800 pb-3">
-          <h2 className="text-xl font-bold text-white tracking-tight flex items-center gap-2">
-            <Calendar className="w-5 h-5 text-brand-400" />
-            <span>Preplanned Trips</span>
+          <h2 className="text-xl font-extrabold text-white tracking-tight flex items-center gap-2">
+            <Calendar className="w-5 h-5 text-gold-400" />
+            <span>Preplanned Journeys</span>
           </h2>
           <p className="text-xs text-slate-400">Upcoming and draft itineraries in preparation</p>
         </div>
@@ -137,12 +145,12 @@ export default function ProfilePage() {
         )}
       </div>
 
-      {/* Previous Trips Section (Mockup Screen 7) */}
+      {/* Previous Trips Section */}
       <div className="space-y-4">
         <div className="border-b border-slate-800 pb-3">
-          <h2 className="text-xl font-bold text-white tracking-tight flex items-center gap-2">
-            <Compass className="w-5 h-5 text-accent-400" />
-            <span>Previous Trips</span>
+          <h2 className="text-xl font-extrabold text-white tracking-tight flex items-center gap-2">
+            <Compass className="w-5 h-5 text-brand-400" />
+            <span>Previous Journeys</span>
           </h2>
           <p className="text-xs text-slate-400">Past journeys and archived itineraries</p>
         </div>
