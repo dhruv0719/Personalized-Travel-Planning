@@ -246,15 +246,33 @@ export class ApiClient {
     });
   }
 
-  // --- Sharing ---
+  // --- Sharing & Cloning ---
   public static async createShareLink(tripId: string): Promise<{ share_token: string; public_url: string }> {
     return this.request<{ share_token: string; public_url: string }>(`/trips/${tripId}/share`, {
       method: "POST",
     });
   }
 
+  public static async revokeShareLink(tripId: string): Promise<{ message: string; is_active: boolean }> {
+    return this.request<{ message: string; is_active: boolean }>(`/trips/${tripId}/share`, {
+      method: "DELETE",
+    });
+  }
+
   public static async getSharedTrip(shareToken: string): Promise<any> {
     return this.request<any>(`/shared/${shareToken}`);
+  }
+
+  public static async cloneSharedTrip(shareToken: string): Promise<Trip> {
+    return this.request<Trip>(`/shared/${shareToken}/clone`, {
+      method: "POST",
+    });
+  }
+
+  public static async cloneTrip(tripId: string): Promise<Trip> {
+    return this.request<Trip>(`/trips/${tripId}/clone`, {
+      method: "POST",
+    });
   }
 
   // --- Community ---

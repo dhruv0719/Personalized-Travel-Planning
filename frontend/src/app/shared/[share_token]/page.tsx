@@ -12,12 +12,15 @@ import {
   Copy, 
   Share2, 
   Check, 
-  Sparkles 
+  Sparkles,
+  AlertTriangle,
+  ArrowLeft
 } from "lucide-react";
 import { ApiClient } from "@/lib/api";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { formatIndianDate } from "@/lib/date";
+import { formatCurrency } from "@/lib/currency";
 
 export default function PublicSharedTripPage() {
   const params = useParams();
@@ -27,31 +30,31 @@ export default function PublicSharedTripPage() {
   const [tripData, setTripData] = useState<any>(null);
   const [copied, setCopied] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+  const [isCloning, setIsCloning] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   useEffect(() => {
     ApiClient.getSharedTrip(shareToken)
       .then(setTripData)
-      .catch((e) => console.error(e))
+      .catch((e) => {
+        console.error(e);
+        setErrorMessage(e.message || "Shared trip link is invalid, expired, or deactivated.");
+      })
       .finally(() => setIsLoading(false));
   }, [shareToken]);
 
   const handleCopyTrip = async () => {
     if (!tripData) return;
+    setIsCloning(true);
     try {
-      // Clone trip into user's account
-      const cloned = await ApiClient.createTrip({
-        name: `Copy of ${tripData.name}`,
-        description: tripData.description,
-        cover_image_url: tripData.cover_image_url,
-        start_date: tripData.start_date,
-        end_date: tripData.end_date,
-        status: "upcoming",
-        is_public: false,
-      });
+      // Clone complete trip with all stops and activities into user's account
+      const cloned = await ApiClient.cloneSharedTrip(shareToken);
       alert("Trip cloned successfully into your GlobeTrotter account!");
       router.push(`/trips/${cloned.id}/build`);
     } catch (e: any) {
-      alert(`Could not clone trip: ${e.message}`);
+      alert(`Could not clone trip: ${e.message}. Please make sure you are logged in.`);
+    } finally {
+      setIsCloning(false);
     }
   };
 
@@ -61,8 +64,36 @@ export default function PublicSharedTripPage() {
     setTimeout(() => setCopied(false), 2000);
   };
 
-  if (isLoading || !tripData) {
-    return <div className="py-20 text-center text-slate-400 text-xs">Loading public itinerary...</div>;
+  if (isLoading) {
+    return (
+      <div className="max-w-5xl mx-auto px-4 py-20 text-center">
+        <div className="w-10 h-10 border-4 border-brand-500 border-t-transparent rounded-full animate-spin mx-auto mb-4" />
+        <p className="text-sm text-slate-400">Loading public shared itinerary...</p>
+      </div>
+    );
+  }
+
+  if (errorMessage || !tripData) {
+    return (
+      <div className="max-w-xl mx-auto px-4 py-24 text-center space-y-5">
+        <div className="w-16 h-16 rounded-2xl bg-red-500/20 text-red-400 flex items-center justify-center mx-auto border border-red-500/30">
+          <AlertTriangle className="w-8 h-8" />
+        </div>
+        <h2 className="text-2xl font-black text-white">Trip Link Unavailable</h2>
+        <p className="text-sm text-slate-400">
+          {errorMessage || "This shared itinerary link has expired, was revoked by the owner, or does not exist."}
+        </p>
+        <div className="pt-2">
+          <Link
+            href="/dashboard"
+            className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-xl bg-brand-500 text-slate-950 font-bold text-xs shadow-lg shadow-brand-500/20"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            <span>Go to Dashboard</span>
+          </Link>
+        </div>
+      </div>
+    );
   }
 
   const days = tripData.itinerary?.days || [];
