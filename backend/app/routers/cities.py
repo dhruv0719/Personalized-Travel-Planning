@@ -23,7 +23,11 @@ def list_cities(
     query = db.query(City)
 
     if search:
-        query = query.filter((City.name.ilike(f"%{search}%")) | (City.country.ilike(f"%{search}%")))
+        query = query.filter(
+            (City.name.ilike(f"%{search}%")) | 
+            (City.country.ilike(f"%{search}%")) | 
+            (City.region.ilike(f"%{search}%"))
+        )
     if country:
         query = query.filter(City.country.ilike(f"%{country}%"))
     if region:

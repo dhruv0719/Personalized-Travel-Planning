@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { PlusCircle, Search, Compass, Share2 } from "lucide-react";
+import { PlusCircle, Search, Compass, Share2, Crown } from "lucide-react";
 import { ApiClient } from "@/lib/api";
 import { Trip } from "@/lib/types";
 import { TripCard } from "@/components/trips/TripCard";
@@ -69,36 +69,36 @@ export default function TripsListingPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-6">
         <div>
-          <h1 className="text-3xl font-black text-white tracking-tight">My Trips</h1>
+          <h1 className="text-3xl font-black text-white tracking-tight">My Trips & Itineraries</h1>
           <p className="text-xs text-slate-400 mt-1">
-            Access, build, and organize your ongoing, upcoming, and completed travel plans.
+            Access, build, and organize your active, upcoming, and archived travel plans.
           </p>
         </div>
         <Link
           href="/trips/new"
-          className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-400 text-slate-950 font-bold text-xs shadow-lg shadow-brand-500/20 transition-all self-start sm:self-auto"
+          className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-gold-400 to-amber-500 hover:from-gold-300 hover:to-gold-400 text-slate-950 font-black text-xs shadow-lg shadow-gold-500/20 transition-all self-start sm:self-auto"
         >
           <PlusCircle className="w-4 h-4" />
-          <span>Plan New Trip</span>
+          <span>Plan New Journey</span>
         </Link>
       </div>
 
-      {/* Segmented Tab Filter & Search Bar (Mockup Screen 6) */}
+      {/* Segmented Tab Filter & Search Bar */}
       <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
         {/* Status Tabs */}
-        <div className="flex items-center p-1 rounded-xl bg-slate-900 border border-slate-800 w-full sm:w-auto">
+        <div className="flex items-center p-1.5 rounded-2xl bg-slate-900 border border-slate-800 w-full sm:w-auto">
           {[
             { key: "all", label: `All (${trips.length})` },
-            { key: "ongoing", label: `Ongoing (${ongoingTrips.length})` },
+            { key: "ongoing", label: `Active (${ongoingTrips.length})` },
             { key: "upcoming", label: `Upcoming (${upcomingTrips.length})` },
-            { key: "completed", label: `Completed (${completedTrips.length})` },
+            { key: "completed", label: `Archived (${completedTrips.length})` },
           ].map((tab) => (
             <button
               key={tab.key}
               onClick={() => setActiveTab(tab.key as any)}
-              className={`flex-1 sm:flex-initial px-4 py-2 rounded-lg text-xs font-semibold transition-all ${
+              className={`flex-1 sm:flex-initial px-4 py-2 rounded-xl text-xs font-bold transition-all ${
                 activeTab === tab.key
-                  ? "bg-brand-500 text-slate-950 shadow-sm"
+                  ? "bg-gradient-to-r from-gold-400 to-amber-500 text-slate-950 shadow-sm"
                   : "text-slate-400 hover:text-white"
               }`}
             >
@@ -108,14 +108,14 @@ export default function TripsListingPage() {
         </div>
 
         {/* Search */}
-        <div className="relative w-full sm:w-72">
+        <div className="relative w-full sm:w-80">
           <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
           <input
             type="text"
-            placeholder="Search trips..."
+            placeholder="Search your journeys..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full bg-slate-900 border border-slate-700/80 rounded-xl pl-10 pr-4 py-2 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-brand-500"
+            className="w-full bg-slate-900 border border-slate-700/80 rounded-xl pl-10 pr-4 py-2 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-gold-500"
           />
         </div>
       </div>
@@ -124,16 +124,16 @@ export default function TripsListingPage() {
       {isLoading ? (
         <div className="py-20 text-center text-slate-400 text-xs">Loading trips...</div>
       ) : filteredTrips.length === 0 ? (
-        <div className="glass-panel rounded-2xl p-12 text-center border border-slate-800 space-y-4">
-          <Compass className="w-10 h-10 text-slate-600 mx-auto" />
+        <div className="glass-panel rounded-3xl p-12 text-center border border-white/10 space-y-4 shadow-xl">
+          <Compass className="w-12 h-12 text-slate-600 mx-auto" />
           <h3 className="text-base font-bold text-white">No trips found in this category</h3>
           <p className="text-xs text-slate-400">Ready to embark on a new adventure?</p>
           <Link
             href="/trips/new"
-            className="inline-flex items-center space-x-2 px-5 py-2 rounded-lg bg-brand-500 text-slate-950 font-bold text-xs"
+            className="inline-flex items-center space-x-2 px-6 py-2.5 rounded-xl bg-gradient-to-r from-gold-400 to-amber-500 text-slate-950 font-black text-xs shadow-md"
           >
             <PlusCircle className="w-4 h-4" />
-            <span>Create New Trip</span>
+            <span>Create VIP Trip</span>
           </Link>
         </div>
       ) : (

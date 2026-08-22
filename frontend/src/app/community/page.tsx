@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Users, Heart, MessageSquare, Search, PlusCircle, Sparkles, Send } from "lucide-react";
+import { Users, Heart, MessageSquare, Search, PlusCircle, Sparkles, Send, Crown } from "lucide-react";
 import { ApiClient } from "@/lib/api";
 import { CommunityPost } from "@/lib/types";
 import { Button } from "@/components/ui/Button";
@@ -69,7 +69,7 @@ export default function CommunityPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-6">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <Badge variant="brand">Screen 10: Community Hub</Badge>
+            <Badge variant="gold">VIP Traveler Community Hub</Badge>
           </div>
           <h1 className="text-3xl font-black text-white tracking-tight">Traveler Community & Stories</h1>
           <p className="text-xs text-slate-400 mt-1">
@@ -78,7 +78,7 @@ export default function CommunityPage() {
         </div>
 
         <Button
-          variant="primary"
+          variant="gold"
           size="sm"
           onClick={() => setIsCreateModalOpen(true)}
           className="self-start sm:self-auto"
@@ -93,10 +93,10 @@ export default function CommunityPage() {
         <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
         <input
           type="text"
-          placeholder="Search travel stories, destinations, tips..."
+          placeholder="Search travel stories, destinations, secret tips..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="w-full bg-slate-900 border border-slate-700/80 rounded-xl pl-10 pr-4 py-2.5 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-brand-500"
+          className="w-full bg-slate-900 border border-slate-700/80 rounded-xl pl-10 pr-4 py-2.5 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-gold-500"
         />
       </div>
 
@@ -110,10 +110,10 @@ export default function CommunityPage() {
           {posts.map((post) => (
             <div
               key={post.id}
-              className="glass-card rounded-2xl overflow-hidden group border border-slate-800 flex flex-col justify-between"
+              className="glass-card rounded-3xl overflow-hidden group border border-white/10 flex flex-col justify-between hover:border-gold-500/40 transition-all shadow-xl"
             >
               {post.image_url && (
-                <div className="relative h-48 w-full overflow-hidden bg-slate-900">
+                <div className="relative h-52 w-full overflow-hidden bg-slate-900">
                   <img
                     src={post.image_url}
                     alt={post.title}
@@ -125,7 +125,7 @@ export default function CommunityPage() {
 
               <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
                 <div className="space-y-2">
-                  <h3 className="text-base font-bold text-white group-hover:text-brand-300 transition-colors">
+                  <h3 className="text-base font-extrabold text-white group-hover:text-gold-300 transition-colors">
                     {post.title}
                   </h3>
                   <p className="text-xs text-slate-300 leading-relaxed line-clamp-4">
@@ -138,19 +138,19 @@ export default function CommunityPage() {
                     <img
                       src={post.author?.avatar_url || "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=60"}
                       alt="Author"
-                      className="w-6 h-6 rounded-full border border-brand-500/50 object-cover"
+                      className="w-6 h-6 rounded-full border border-gold-400/80 object-cover"
                     />
-                    <span className="text-[11px] font-semibold text-slate-300">
+                    <span className="text-[11px] font-bold text-slate-200">
                       {post.author?.full_name || "Explorer"}
                     </span>
                   </div>
 
                   <button
                     onClick={() => handleLike(post.id)}
-                    className="flex items-center gap-1 text-slate-400 hover:text-red-400 transition-colors px-2 py-1 rounded-lg hover:bg-slate-800"
+                    className="flex items-center gap-1.5 text-slate-300 hover:text-gold-400 transition-colors px-2.5 py-1 rounded-xl bg-slate-900/80 border border-slate-800 hover:border-gold-500/30"
                   >
-                    <Heart className="w-3.5 h-3.5 text-accent-400 fill-accent-400/20" />
-                    <span className="font-semibold text-white">{post.likes_count}</span>
+                    <Heart className="w-3.5 h-3.5 text-gold-400 fill-gold-400/20" />
+                    <span className="font-bold text-white">{post.likes_count}</span>
                   </button>
                 </div>
               </div>
@@ -189,7 +189,7 @@ export default function CommunityPage() {
               value={postContent}
               onChange={(e) => setPostContent(e.target.value)}
               placeholder="Share the details, how to get there, ticket prices, and tips..."
-              className="w-full bg-slate-900 border border-slate-700 rounded-lg p-3 text-sm text-slate-100 focus:outline-none focus:border-brand-500"
+              className="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-sm text-slate-100 focus:outline-none focus:border-gold-500"
               required
             />
           </div>
@@ -198,7 +198,7 @@ export default function CommunityPage() {
             <Button type="button" variant="ghost" onClick={() => setIsCreateModalOpen(false)}>
               Cancel
             </Button>
-            <Button type="submit" variant="primary">
+            <Button type="submit" variant="gold">
               Publish Story
             </Button>
           </div>
