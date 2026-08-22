@@ -31,6 +31,7 @@ import { TripItineraryResponse, Trip } from "@/lib/types";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { formatIndianDate } from "@/lib/date";
+import { formatCurrency } from "@/lib/currency";
 
 export default function TripOverviewPage() {
   const params = useParams();
@@ -103,9 +104,9 @@ export default function TripOverviewPage() {
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-10 animate-fade-in">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-10 animate-fade-in bg-black">
       {/* Header Banner */}
-      <div className="glass-panel rounded-3xl p-8 sm:p-10 border border-white/10 space-y-6 shadow-2xl">
+      <div className="glass-panel rounded-3xl p-8 sm:p-10 border border-white/10 space-y-6 shadow-2xl bg-black">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-2">
             <div className="flex items-center gap-2.5">
@@ -113,8 +114,8 @@ export default function TripOverviewPage() {
               {trip?.is_public && <Badge variant="neutral">VIP Public</Badge>}
             </div>
             <h1 className="text-3xl sm:text-5xl font-black text-white tracking-tight">{itinerary.trip_name}</h1>
-            <p className="text-sm sm:text-base text-slate-300">
-              Total Estimated Activity Cost: <strong className="text-gold-400 font-black text-lg">${itinerary.total_estimated_cost}</strong> • {itinerary.days.length} Days Experience
+            <p className="text-sm text-slate-300">
+              Total Estimated Activity Cost: <strong className="text-gold-400 font-bold">{formatCurrency(itinerary.total_estimated_cost || 0)}</strong> • {itinerary.days.length} Days
             </p>
           </div>
 
@@ -122,7 +123,7 @@ export default function TripOverviewPage() {
           <div className="flex flex-wrap items-center gap-3">
             <button
               onClick={() => window.print()}
-              className="p-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 transition-colors shadow-md"
+              className="p-3 rounded-2xl bg-neutral-900 hover:bg-neutral-800 text-slate-300 border border-neutral-800 transition-colors shadow-md"
               title="Print Itinerary"
             >
               <Printer className="w-5 h-5" />
@@ -136,14 +137,14 @@ export default function TripOverviewPage() {
             </Link>
             <Link
               href={`/trips/${tripId}/budget`}
-              className="px-5 py-3 rounded-2xl bg-slate-900/90 hover:bg-slate-800 text-sm font-bold text-slate-200 border border-slate-700/80 flex items-center gap-2 transition-colors shadow-md"
+              className="px-5 py-3 rounded-2xl bg-neutral-900 hover:bg-neutral-800 text-sm font-bold text-slate-200 border border-neutral-700/80 flex items-center gap-2 transition-colors shadow-md"
             >
               <PieChart className="w-4 h-4 text-gold-400" />
               <span>Budget Breakdown</span>
             </Link>
             <Link
               href={`/trips/${tripId}/calendar`}
-              className="px-5 py-3 rounded-2xl bg-slate-900/90 hover:bg-slate-800 text-sm font-bold text-slate-200 border border-slate-700/80 flex items-center gap-2 transition-colors shadow-md"
+              className="px-5 py-3 rounded-2xl bg-neutral-900 hover:bg-neutral-800 text-sm font-bold text-slate-200 border border-neutral-700/80 flex items-center gap-2 transition-colors shadow-md"
             >
               <CalendarDays className="w-4 h-4 text-brand-400" />
               <span>Calendar Grid</span>
@@ -152,7 +153,7 @@ export default function TripOverviewPage() {
               variant="outline"
               size="md"
               onClick={handleShare}
-              className="text-sm font-bold py-3 px-4 rounded-2xl"
+              className="text-sm font-bold py-3 px-4 rounded-2xl border-neutral-700"
             >
               <Share2 className="w-4 h-4 mr-1.5 text-gold-400" />
               <span>Share Trip</span>
@@ -161,29 +162,29 @@ export default function TripOverviewPage() {
         </div>
 
         {/* Global Logistics Quick Bar */}
-        <div className="pt-6 border-t border-slate-800/80 grid grid-cols-2 sm:grid-cols-4 gap-4 text-sm text-slate-300">
-          <div className="flex items-center gap-3 p-3.5 rounded-2xl bg-slate-900/80 border border-slate-800 shadow-sm">
+        <div className="pt-6 border-t border-neutral-800 grid grid-cols-2 sm:grid-cols-4 gap-4 text-sm text-slate-300">
+          <div className="flex items-center gap-3 p-3.5 rounded-2xl bg-neutral-900/80 border border-neutral-800 shadow-sm">
             <Sun className="w-5 h-5 text-amber-400 shrink-0" />
             <div>
               <span className="text-xs text-slate-500 block font-semibold">Forecast</span>
               <span className="font-bold text-white text-sm">22°C Clear Sky</span>
             </div>
           </div>
-          <div className="flex items-center gap-3 p-3.5 rounded-2xl bg-slate-900/80 border border-slate-800 shadow-sm">
+          <div className="flex items-center gap-3 p-3.5 rounded-2xl bg-neutral-900/80 border border-neutral-800 shadow-sm">
             <Clock className="w-5 h-5 text-royal-400 shrink-0" />
             <div>
               <span className="text-xs text-slate-500 block font-semibold">Timezone</span>
               <span className="font-bold text-white text-sm">GMT+2 (CEST)</span>
             </div>
           </div>
-          <div className="flex items-center gap-3 p-3.5 rounded-2xl bg-slate-900/80 border border-slate-800 shadow-sm">
+          <div className="flex items-center gap-3 p-3.5 rounded-2xl bg-neutral-900/80 border border-neutral-800 shadow-sm">
             <DollarSign className="w-5 h-5 text-gold-400 shrink-0" />
             <div>
               <span className="text-xs text-slate-500 block font-semibold">Primary Currency</span>
               <span className="font-bold text-white text-sm">EUR (€) / USD</span>
             </div>
           </div>
-          <div className="flex items-center gap-3 p-3.5 rounded-2xl bg-slate-900/80 border border-slate-800 shadow-sm">
+          <div className="flex items-center gap-3 p-3.5 rounded-2xl bg-neutral-900/80 border border-neutral-800 shadow-sm">
             <Shield className="w-5 h-5 text-emerald-400 shrink-0" />
             <div>
               <span className="text-xs text-slate-500 block font-semibold">Safety & Advisory</span>
@@ -200,43 +201,43 @@ export default function TripOverviewPage() {
           {itinerary.days.map((day) => (
             <div
               key={day.day_number}
-              className="glass-card rounded-3xl p-6 sm:p-7 border border-slate-800 space-y-5 shadow-xl"
+              className="glass-card rounded-3xl p-6 sm:p-7 border border-neutral-800 space-y-5 shadow-xl bg-black"
             >
               {/* Day Header */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-800">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-neutral-800">
                 <div className="flex items-center space-x-3.5">
-                  <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-brand-600 to-accent-500 text-white font-black flex items-center justify-center text-base shadow-lg">
+                  <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-emerald-500 to-gold-500 text-black font-black flex items-center justify-center text-base shadow-lg">
                     D{day.day_number}
                   </div>
                   <div>
-                    <h3 className="text-lg font-black text-white flex items-center gap-2">
+                    <h3 className="text-lg sm:text-xl font-black text-white flex items-center gap-2">
                       <span>Day {day.day_number}</span>
-                      <span className="text-sm font-bold text-brand-400">({day.city_name})</span>
+                      <span className="text-sm font-bold text-emerald-400">({day.city_name})</span>
                     </h3>
                     <span className="text-sm text-slate-400 font-medium">{day.date}</span>
                   </div>
                 </div>
 
-                <div className="text-sm text-slate-300">
-                  Day Estimated Total: <strong className="text-gold-400 font-black text-base">${day.total_cost}</strong>
+                <div className="text-sm text-slate-300 font-medium">
+                  Day Estimated Total: <strong className="text-gold-400 font-black text-base">{formatCurrency(day.total_cost)}</strong>
                 </div>
               </div>
 
               {/* Activities Scheduled this Day */}
               <div className="space-y-3.5 pt-1">
                 {day.items.length === 0 ? (
-                  <p className="text-sm text-slate-500 py-4 italic text-center border border-dashed border-slate-800 rounded-2xl">
+                  <p className="text-sm text-slate-500 py-4 italic text-center border border-dashed border-neutral-800 rounded-2xl">
                     No scheduled activities for this day yet. Add some in the builder!
                   </p>
                 ) : (
                   day.items.map((item) => (
                     <div
                       key={item.id}
-                      className="bg-slate-900/90 rounded-2xl p-5 border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4 group hover:border-gold-500/40 transition-all shadow-md"
+                      className="bg-neutral-900 rounded-2xl p-5 border border-neutral-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4 group hover:border-gold-500/40 transition-all shadow-md"
                     >
                       <div className="space-y-2">
                         <div className="flex items-center gap-2.5">
-                          <span className="inline-flex items-center gap-1.5 text-xs uppercase font-black px-3 py-1 rounded-full bg-brand-500/20 text-brand-300 border border-brand-500/30">
+                          <span className="inline-flex items-center gap-1.5 text-xs uppercase font-black px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
                             {getItemTypeIcon(item.item_type)}
                             <span>{item.item_type}</span>
                           </span>
@@ -254,8 +255,8 @@ export default function TripOverviewPage() {
                       </div>
 
                       <div className="text-right sm:shrink-0">
-                        <span className="text-base sm:text-lg font-black text-gold-400 block">
-                          ${item.estimated_cost}
+                        <span className="text-base font-black text-gold-400 block">
+                          {Number(item.estimated_cost) === 0 ? "Free" : formatCurrency(item.estimated_cost)}
                         </span>
                       </div>
                     </div>
@@ -266,51 +267,59 @@ export default function TripOverviewPage() {
           ))}
         </div>
 
-        {/* Travel Preparation & Checklist Sidebar */}
+        {/* Sidebar: Quick Logistics Summary & Packing Checklist */}
         <div className="space-y-6">
-          <div className="glass-panel rounded-3xl p-6 sm:p-7 border border-white/10 space-y-4 shadow-xl">
-            <h3 className="text-base font-black text-white uppercase tracking-wider flex items-center gap-2">
-              <CheckSquare className="w-5 h-5 text-gold-400" />
-              <span>Expedition Checklist</span>
+          <div className="glass-panel rounded-3xl p-6 border border-neutral-800 space-y-4 shadow-xl bg-black">
+            <h3 className="text-base font-black text-white flex items-center gap-2">
+              <Compass className="w-5 h-5 text-gold-400" />
+              <span>Journey Highlights</span>
             </h3>
-            <p className="text-sm text-slate-300">Keep essential travel documents and bookings confirmed.</p>
-            <div className="space-y-3 pt-2">
-              {Object.entries(checkedList).map(([task, done]) => (
-                <div
-                  key={task}
-                  onClick={() => toggleCheck(task)}
-                  className={`p-3.5 rounded-2xl border flex items-center justify-between cursor-pointer transition-all ${
-                    done
-                      ? "bg-brand-500/15 border-brand-500/40 text-slate-100"
-                      : "bg-slate-900/60 border-slate-800 text-slate-400 hover:border-slate-700"
-                  }`}
-                >
-                  <span className={`text-sm font-semibold ${done ? "line-through text-slate-400" : "text-white"}`}>{task}</span>
-                  <CheckCircle2 className={`w-5 h-5 ${done ? "text-brand-400" : "text-slate-600"}`} />
-                </div>
-              ))}
+            <div className="space-y-3 text-sm text-slate-300">
+              <div className="flex justify-between py-2 border-b border-neutral-800">
+                <span className="text-slate-400">Total Duration:</span>
+                <strong className="text-white font-bold">{itinerary.days.length} Days</strong>
+              </div>
+              <div className="flex justify-between py-2 border-b border-neutral-800">
+                <span className="text-slate-400">Destination Stops:</span>
+                <strong className="text-white font-bold">{trip?.stop_count || 1} Cities</strong>
+              </div>
+              <div className="flex justify-between py-2 border-b border-neutral-800">
+                <span className="text-slate-400">Total Estimated Cost:</span>
+                <strong className="text-gold-400 font-black">{formatCurrency(itinerary.total_estimated_cost || 0)}</strong>
+              </div>
             </div>
+            <Link
+              href={`/trips/${tripId}/budget`}
+              className="w-full py-3 rounded-2xl bg-neutral-900 hover:bg-neutral-800 text-sm font-bold text-gold-300 border border-neutral-700 transition-colors flex items-center justify-center gap-2"
+            >
+              <PieChart className="w-4 h-4 text-gold-400" />
+              <span>Full Budget Breakdown</span>
+            </Link>
           </div>
 
-          <div className="glass-panel rounded-3xl p-6 sm:p-7 border border-white/10 space-y-4 shadow-xl">
-            <h3 className="text-base font-black text-white uppercase tracking-wider flex items-center gap-2">
-              <Compass className="w-5 h-5 text-royal-400" />
-              <span>Emergency & Concierge</span>
+          {/* Packing Checklist */}
+          <div className="glass-panel rounded-3xl p-6 border border-neutral-800 space-y-4 shadow-xl bg-black">
+            <h3 className="text-base font-black text-white flex items-center gap-2">
+              <CheckSquare className="w-5 h-5 text-emerald-400" />
+              <span>Traveler Checklist</span>
             </h3>
-            <p className="text-sm text-slate-300">Local emergency services & embassy contacts.</p>
-            <div className="space-y-3 pt-1 text-sm text-slate-200">
-              <div className="flex justify-between py-2 border-b border-slate-800">
-                <span className="text-slate-400">EU Emergency Number</span>
-                <span className="font-bold text-white">112</span>
-              </div>
-              <div className="flex justify-between py-2 border-b border-slate-800">
-                <span className="text-slate-400">US Global Hotline</span>
-                <span className="font-bold text-white">+1 (202) 501-4444</span>
-              </div>
-              <div className="flex justify-between py-2">
-                <span className="text-slate-400">GlobeTrotter VIP Cloud</span>
-                <span className="font-bold text-gold-400">Active</span>
-              </div>
+            <div className="space-y-2.5 text-sm text-slate-300">
+              <label className="flex items-center gap-2.5 cursor-pointer">
+                <input type="checkbox" defaultChecked className="rounded border-slate-700 text-gold-500 focus:ring-gold-500 w-4 h-4" />
+                <span>Passport & Visa Documents</span>
+              </label>
+              <label className="flex items-center gap-2.5 cursor-pointer">
+                <input type="checkbox" defaultChecked className="rounded border-slate-700 text-gold-500 focus:ring-gold-500 w-4 h-4" />
+                <span>Flight & Hotel Confirmations</span>
+              </label>
+              <label className="flex items-center gap-2.5 cursor-pointer">
+                <input type="checkbox" className="rounded border-slate-700 text-gold-500 focus:ring-gold-500 w-4 h-4" />
+                <span>Universal Power Adapter</span>
+              </label>
+              <label className="flex items-center gap-2.5 cursor-pointer">
+                <input type="checkbox" className="rounded border-slate-700 text-gold-500 focus:ring-gold-500 w-4 h-4" />
+                <span>Local Currency / Travel Card</span>
+              </label>
             </div>
           </div>
         </div>
@@ -318,4 +327,3 @@ export default function TripOverviewPage() {
     </div>
   );
 }
-

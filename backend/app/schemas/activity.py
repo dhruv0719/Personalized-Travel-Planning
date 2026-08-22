@@ -1,6 +1,6 @@
 from datetime import datetime
 from typing import Optional
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class ActivityBase(BaseModel):
@@ -10,7 +10,7 @@ class ActivityBase(BaseModel):
     category: str
     image_url: Optional[str] = None
     duration_minutes: Optional[int] = 120
-    estimated_cost: float = 0.0
+    estimated_cost: float = Field(0.0, ge=0, description="Estimated cost must be non-negative")
     popularity_score: Optional[float] = 85.0
 
 
@@ -24,7 +24,7 @@ class ActivityUpdate(BaseModel):
     category: Optional[str] = None
     image_url: Optional[str] = None
     duration_minutes: Optional[int] = None
-    estimated_cost: Optional[float] = None
+    estimated_cost: Optional[float] = Field(None, ge=0, description="Estimated cost must be non-negative")
     popularity_score: Optional[float] = None
 
 

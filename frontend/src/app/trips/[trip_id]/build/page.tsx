@@ -40,6 +40,7 @@ import { Modal } from "@/components/ui/Modal";
 import { Input } from "@/components/ui/Input";
 import { Badge } from "@/components/ui/Badge";
 import { formatIndianDate } from "@/lib/date";
+import { formatCurrency } from "@/lib/currency";
 
 export default function BuildItineraryPage() {
   const params = useParams();
@@ -137,6 +138,12 @@ export default function BuildItineraryPage() {
     let arrival = newStopArrival;
     let departure = newStopDeparture;
 
+    const parsedBudget = parseFloat(newStopBudget);
+    if (isNaN(parsedBudget) || parsedBudget < 0) {
+      alert("Error: Stop budget allocation must be a non-negative number (≥ $0.00).");
+      return;
+    }
+
     if (arrival && departure && new Date(arrival) > new Date(departure)) {
       alert("Error: Arrival date cannot be after Departure date.");
       return;
@@ -159,7 +166,7 @@ export default function BuildItineraryPage() {
         city_id: newStopCityId,
         arrival_date: arrival,
         departure_date: departure,
-        budget: parseFloat(newStopBudget) || 0,
+        budget: parsedBudget,
         order_index: stops.length + 1,
       });
       setIsAddStopModalOpen(false);
@@ -209,6 +216,12 @@ export default function BuildItineraryPage() {
     e.preventDefault();
     if (!activeStopIdForActivity) return;
 
+    const parsedCost = parseFloat(newItemCost);
+    if (isNaN(parsedCost) || parsedCost < 0) {
+      alert("Error: Estimated cost must be a non-negative number (≥ $0.00).");
+      return;
+    }
+
     const activeStop = stops.find((s) => s.id === activeStopIdForActivity);
     if (activeStop) {
       const stopArrival = new Date(activeStop.arrival_date);
@@ -234,7 +247,7 @@ export default function BuildItineraryPage() {
         date: newItemDate,
         start_time: newItemStartTime ? `${newItemStartTime}:00` : undefined,
         end_time: newItemEndTime ? `${newItemEndTime}:00` : undefined,
-        estimated_cost: parseFloat(newItemCost) || 0,
+        estimated_cost: parsedCost,
       });
       setActiveStopIdForActivity(null);
       await refreshTrip();
@@ -403,7 +416,7 @@ export default function BuildItineraryPage() {
                         </span>
                         <span className="flex items-center gap-1 text-gold-400 font-bold">
                           <DollarSign className="w-3.5 h-3.5" />
-                          Allocated Budget: ${stop.budget}
+                          Allocated Budget: {formatCurrency(stop.budget)}
                         </span>
                       </div>
                     </div>
@@ -459,7 +472,7 @@ export default function BuildItineraryPage() {
                                 </span>
                               )}
                               <span className="text-gold-400 font-black">
-                                ${item.estimated_cost}
+                                {Number(item.estimated_cost) === 0 ? "Free" : formatCurrency(item.estimated_cost)}
                               </span>
                             </div>
                           </div>
@@ -632,6 +645,8 @@ export default function BuildItineraryPage() {
           <Input
             label="Stop Budget Allocation ($)"
             type="number"
+            min="0"
+            step="0.01"
             value={newStopBudget}
             onChange={(e) => setNewStopBudget(e.target.value)}
             required
@@ -684,7 +699,7 @@ export default function BuildItineraryPage() {
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-bold truncate text-white">{act.name}</p>
                       <div className="flex items-center justify-between text-xs text-slate-300 mt-1">
-                        <span className="text-gold-400 font-extrabold">${act.estimated_cost}</span>
+                        <span className="text-gold-400 font-extrabold">{formatCurrency(act.estimated_cost)}</span>
                         <span>{act.duration_minutes || 120}m • {act.category}</span>
                       </div>
                     </div>
@@ -723,6 +738,8 @@ export default function BuildItineraryPage() {
             <Input
               label="Estimated Cost ($)"
               type="number"
+              min="0"
+              step="0.01"
               value={newItemCost}
               onChange={(e) => setNewItemCost(e.target.value)}
               required

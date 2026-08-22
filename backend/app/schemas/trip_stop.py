@@ -1,6 +1,6 @@
 from datetime import date, datetime
 from typing import Optional, List
-from pydantic import BaseModel, ConfigDict, model_validator
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 from app.schemas.city import CityResponse
 from app.schemas.itinerary import ItineraryItemResponse
 
@@ -10,7 +10,7 @@ class TripStopBase(BaseModel):
     arrival_date: date
     departure_date: date
     order_index: int = 1
-    budget: float = 0.0
+    budget: float = Field(0.0, ge=0, description="Stop budget allocation must be non-negative")
     notes: Optional[str] = None
 
     @model_validator(mode="after")
@@ -29,7 +29,7 @@ class TripStopUpdate(BaseModel):
     arrival_date: Optional[date] = None
     departure_date: Optional[date] = None
     order_index: Optional[int] = None
-    budget: Optional[float] = None
+    budget: Optional[float] = Field(None, ge=0, description="Stop budget allocation must be non-negative")
     notes: Optional[str] = None
 
     @model_validator(mode="after")
