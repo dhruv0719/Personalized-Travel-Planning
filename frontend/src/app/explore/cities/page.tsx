@@ -50,8 +50,15 @@ export default function ExploreCitiesPage() {
     { label: "🇨🇭 Switzerland", value: "Switzerland" },
     { label: "🇪🇸 Spain", value: "Spain" },
     { label: "🇬🇧 United Kingdom", value: "United Kingdom" },
+    { label: "🇩🇪 Germany", value: "Germany" },
+    { label: "🇵🇹 Portugal", value: "Portugal" },
     { label: "🇳🇱 Netherlands", value: "Netherlands" },
+    { label: "🇦🇹 Austria", value: "Austria" },
+    { label: "🇨🇿 Czech Republic", value: "Czech Republic" },
     { label: "🇬🇷 Greece", value: "Greece" },
+    { label: "🇮🇸 Iceland", value: "Iceland" },
+    { label: "🇳🇴 Norway", value: "Norway" },
+    { label: "🇹🇷 Turkey", value: "Turkey" },
     { label: "🇺🇸 United States", value: "United States" },
     { label: "🇨🇦 Canada", value: "Canada" },
     { label: "🇦🇺 Australia", value: "Australia" },
@@ -59,29 +66,36 @@ export default function ExploreCitiesPage() {
     { label: "🇮🇩 Indonesia", value: "Indonesia" },
     { label: "🇸🇬 Singapore", value: "Singapore" },
     { label: "🇹🇭 Thailand", value: "Thailand" },
+    { label: "🇻🇳 Vietnam", value: "Vietnam" },
+    { label: "🇲🇾 Malaysia", value: "Malaysia" },
     { label: "🇰🇷 South Korea", value: "South Korea" },
+    { label: "🇲🇻 Maldives", value: "Maldives" },
     { label: "🇦🇪 UAE", value: "United Arab Emirates" },
     { label: "🇪🇬 Egypt", value: "Egypt" },
     { label: "🇿🇦 South Africa", value: "South Africa" },
     { label: "🇲🇦 Morocco", value: "Morocco" },
     { label: "🇧🇷 Brazil", value: "Brazil" },
+    { label: "🇵🇪 Peru", value: "Peru" },
   ];
 
   const indiaStates = [
     { label: "All India Destinations", value: "all" },
     { label: "🦁 Gujarat (Kutch, Gir, Ahmedabad, Statue of Unity)", value: "Gujarat" },
-    { label: "🏰 Rajasthan (Jaipur, Udaipur, Jaisalmer)", value: "Rajasthan" },
+    { label: "🏰 Rajasthan (Jaipur, Udaipur, Jaisalmer, Jodhpur)", value: "Rajasthan" },
+    { label: "🏔️ Kashmir (Srinagar, Gulmarg)", value: "Kashmir" },
     { label: "🌴 Kerala (Alleppey, Munnar)", value: "Kerala" },
     { label: "🏔️ Ladakh (Pangong Tso, Nubra Valley)", value: "Ladakh" },
     { label: "🛕 Uttar Pradesh (Taj Mahal, Varanasi)", value: "Uttar Pradesh" },
     { label: "🏖️ Goa (Beaches & Water Sports)", value: "Goa" },
-    { label: "❄️ Himachal Pradesh (Manali, Solang)", value: "Himachal Pradesh" },
+    { label: "❄️ Himachal Pradesh (Manali, Shimla)", value: "Himachal Pradesh" },
     { label: "🌆 Maharashtra (Mumbai)", value: "Maharashtra" },
     { label: "🏛️ Delhi NCR", value: "Delhi NCR" },
     { label: "🧘 Uttarakhand (Rishikesh)", value: "Uttarakhand" },
     { label: "🌾 Punjab (Amritsar)", value: "Punjab" },
     { label: "☕ West Bengal (Darjeeling)", value: "West Bengal" },
-    { label: "🪨 Karnataka (Hampi)", value: "Karnataka" },
+    { label: "🪨 Karnataka (Hampi, Mysore, Coorg)", value: "Karnataka" },
+    { label: "🥐 Puducherry (French Quarter & Auroville)", value: "Puducherry" },
+    { label: "☁️ Meghalaya (Shillong & Cherrapunji)", value: "Meghalaya" },
   ];
 
   useEffect(() => {
@@ -246,65 +260,65 @@ export default function ExploreCitiesPage() {
           No destinations found for this filter. Try selecting another state or country.
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
           {cities.map((city) => (
             <div
               key={city.id}
-              className="glass-card rounded-3xl overflow-hidden group border border-neutral-800 flex flex-col justify-between hover:border-gold-500/50 transition-all shadow-xl bg-black"
+              className="glass-card rounded-3xl overflow-hidden group border border-neutral-800 flex flex-col justify-between hover:border-gold-500/50 transition-all shadow-2xl bg-black hover:scale-[1.01]"
             >
               <div
-                className="relative h-60 w-full overflow-hidden cursor-pointer"
+                className="relative h-64 w-full overflow-hidden cursor-pointer"
                 onClick={() => handleOpenCitySights(city)}
               >
                 <img
                   src={city.image_url || "https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=600"}
                   alt={city.name}
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  className="w-full h-full object-cover group-hover:scale-108 transition-transform duration-500"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black via-black/30 to-transparent" />
-                <div className="absolute top-3.5 right-3.5">
-                  <span className="text-[10px] font-black uppercase px-2.5 py-1 rounded-full bg-black/80 text-emerald-400 border border-emerald-500/40">
+                <div className="absolute inset-0 bg-gradient-to-t from-black via-black/35 to-transparent" />
+                <div className="absolute top-4 right-4">
+                  <span className="text-xs font-black uppercase px-3 py-1 rounded-full bg-black/85 text-emerald-400 border border-emerald-500/40 shadow-md">
                     {city.region || city.country}
                   </span>
                 </div>
-                <div className="absolute top-3.5 left-3.5">
-                  <span className="text-[10px] font-bold bg-black/80 px-2.5 py-1 rounded-full text-gold-300 border border-gold-500/30 flex items-center gap-1 backdrop-blur-sm">
-                    <Sparkles className="w-3 h-3 text-gold-400" /> View Sights
+                <div className="absolute top-4 left-4">
+                  <span className="text-xs font-bold bg-black/85 px-3 py-1 rounded-full text-gold-300 border border-gold-500/40 flex items-center gap-1.5 backdrop-blur-md shadow-md">
+                    <Sparkles className="w-3.5 h-3.5 text-gold-400" /> View Sights
                   </span>
                 </div>
-                <div className="absolute bottom-3.5 left-3.5">
-                  <h3 className="text-2xl font-black text-white">{city.name}</h3>
-                  <span className="text-xs text-gold-400 font-bold">{city.country}</span>
+                <div className="absolute bottom-4 left-4">
+                  <h3 className="text-2xl sm:text-3xl font-black text-white drop-shadow-md">{city.name}</h3>
+                  <span className="text-sm text-gold-400 font-extrabold">{city.country}</span>
                 </div>
               </div>
 
-              <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
-                <p className="text-sm text-slate-300 line-clamp-3 leading-relaxed font-normal">
+              <div className="p-6 flex-1 flex flex-col justify-between space-y-5">
+                <p className="text-sm sm:text-base text-slate-300 line-clamp-3 leading-relaxed font-normal">
                   {city.description}
                 </p>
 
-                <div className="pt-3 border-t border-neutral-800 flex items-center justify-between text-xs text-slate-300">
-                  <span className="flex items-center gap-1 font-semibold">
-                    <DollarSign className="w-3.5 h-3.5 text-gold-400" />
-                    Cost Index: <strong className="text-gold-400">{city.cost_index}/100</strong>
+                <div className="pt-4 border-t border-neutral-800 flex items-center justify-between text-sm text-slate-300">
+                  <span className="flex items-center gap-1.5 font-bold">
+                    <DollarSign className="w-4 h-4 text-gold-400" />
+                    Cost Index: <strong className="text-gold-400 text-base">{city.cost_index}/100</strong>
                   </span>
-                  <span className="text-emerald-400 font-bold">{city.popularity_score}% Rating</span>
+                  <span className="text-emerald-400 font-extrabold text-sm">{city.popularity_score}% Rating</span>
                 </div>
 
-                <div className="grid grid-cols-2 gap-2 pt-1">
+                <div className="grid grid-cols-2 gap-3 pt-1">
                   <button
                     onClick={() => handleOpenCitySights(city)}
-                    className="text-center py-2.5 rounded-xl bg-neutral-900 hover:bg-neutral-800 text-xs font-bold text-slate-200 border border-neutral-800 transition-colors flex items-center justify-center gap-1"
+                    className="text-center py-3 rounded-2xl bg-neutral-900 hover:bg-neutral-800 text-sm font-bold text-slate-200 border border-neutral-800 transition-colors flex items-center justify-center gap-1.5 shadow-md"
                   >
-                    <Eye className="w-3.5 h-3.5 text-slate-400" />
+                    <Eye className="w-4 h-4 text-slate-400" />
                     <span>View Sights</span>
                   </button>
                   <Link
                     href={`/trips/new?city=${encodeURIComponent(city.name)}`}
-                    className="text-center py-2.5 rounded-xl bg-gradient-to-r from-gold-400 to-amber-500 hover:from-gold-300 hover:to-gold-400 text-black text-xs font-black shadow-md transition-all flex items-center justify-center gap-1"
+                    className="text-center py-3 rounded-2xl bg-gradient-to-r from-gold-400 via-amber-500 to-gold-400 hover:from-gold-300 hover:to-gold-400 text-black text-sm font-black shadow-lg transition-all flex items-center justify-center gap-1.5"
                   >
-                    <PlusCircle className="w-3.5 h-3.5" />
-                    <span>Step Itinerary</span>
+                    <PlusCircle className="w-4 h-4" />
+                    <span>Start Itinerary</span>
                   </Link>
                 </div>
               </div>

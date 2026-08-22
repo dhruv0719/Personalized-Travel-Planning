@@ -72,6 +72,26 @@ export default function BuildItineraryPage() {
   const [newItemEndTime, setNewItemEndTime] = useState("12:00");
   const [newItemActivityId, setNewItemActivityId] = useState<string>("");
 
+  const uniqueCountries = Array.from(new Set(availableCities.map((c) => c.country))).filter(Boolean) as string[];
+  const filteredCitiesForStop = stopCountryFilter === "all"
+    ? availableCities
+    : availableCities.filter((c) => c.country === stopCountryFilter);
+
+  const activeStopForModal = stops.find((s) => s.id === activeStopIdForActivity);
+
+  const getItemTypeIcon = (type: string) => {
+    switch (type?.toLowerCase()) {
+      case "transport":
+        return <Plane className="w-3.5 h-3.5 text-royal-400" />;
+      case "hotel":
+        return <Home className="w-3.5 h-3.5 text-gold-400" />;
+      case "meal":
+        return <Utensils className="w-3.5 h-3.5 text-amber-400" />;
+      default:
+        return <Camera className="w-3.5 h-3.5 text-emerald-400" />;
+    }
+  };
+
   const refreshTrip = async () => {
     try {
       const data = await ApiClient.getTrip(tripId);
@@ -552,24 +572,36 @@ export default function BuildItineraryPage() {
             <label className="block text-xs font-extrabold uppercase tracking-wider text-emerald-400">
               Select City ({filteredCitiesForStop.length} available)
             </label>
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 max-h-48 overflow-y-auto pr-1">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 max-h-60 overflow-y-auto pr-1">
               {filteredCitiesForStop.map((c) => {
                 const isSelected = newStopCityId === c.id;
                 return (
                   <div
                     key={c.id}
                     onClick={() => setNewStopCityId(c.id)}
-                    className={`p-2.5 rounded-xl border text-left cursor-pointer transition-all flex items-center justify-between ${
+                    className={`rounded-2xl border text-left cursor-pointer transition-all overflow-hidden relative group ${
                       isSelected
                         ? "bg-gold-500/20 border-gold-500 text-white shadow-gold-glow"
                         : "bg-neutral-900 border-neutral-800 text-slate-300 hover:border-neutral-700"
                     }`}
                   >
-                    <div>
-                      <span className="text-xs font-bold block">{c.name}</span>
-                      <span className="text-[10px] text-slate-400 block">{c.country}</span>
+                    <div className="relative h-20 w-full overflow-hidden bg-neutral-950">
+                      <img
+                        src={c.image_url || "https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=400"}
+                        alt={c.name}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-neutral-950 via-neutral-950/40 to-transparent" />
+                      {isSelected && (
+                        <div className="absolute top-2 right-2 bg-gold-400 text-black rounded-full p-0.5 font-bold">
+                          <Check className="w-3.5 h-3.5" />
+                        </div>
+                      )}
                     </div>
-                    {isSelected && <Check className="w-4 h-4 text-gold-400" />}
+                    <div className="p-2.5">
+                      <span className="text-sm font-bold block truncate text-white">{c.name}</span>
+                      <span className="text-xs text-emerald-400 block truncate font-medium">{c.country}</span>
+                    </div>
                   </div>
                 );
               })}
@@ -628,10 +660,10 @@ export default function BuildItineraryPage() {
           {activeStopIdForActivity && (
             <div className="space-y-2">
               <label className="block text-xs font-extrabold uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
-                <Zap className="w-3.5 h-3.5" />
+                <Zap className="w-4 h-4 text-gold-400" />
                 <span>Pick from Curated City Sights & Tours</span>
               </label>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-48 overflow-y-auto pr-1">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-56 overflow-y-auto pr-1">
                 {(
                   cityActivities[
                     stops.find((s) => s.id === activeStopIdForActivity)?.city_id || ""
@@ -640,16 +672,21 @@ export default function BuildItineraryPage() {
                   <div
                     key={act.id}
                     onClick={() => handleSelectSuggestedActivity(act)}
-                    className={`p-3 rounded-xl border text-left cursor-pointer transition-all ${
+                    className={`p-3 rounded-2xl border text-left cursor-pointer transition-all flex gap-3 ${
                       newItemActivityId === act.id
                         ? "bg-gold-500/20 border-gold-500 text-gold-200 shadow-sm"
                         : "bg-neutral-900 border-neutral-800 text-slate-300 hover:border-neutral-700"
                     }`}
                   >
-                    <p className="text-xs font-bold truncate text-white">{act.name}</p>
-                    <div className="flex items-center justify-between text-[11px] text-slate-400 mt-1">
-                      <span className="text-emerald-400 font-semibold">${act.estimated_cost}</span>
-                      <span>{act.duration_minutes || 120}m • {act.category}</span>
+                    {act.image_url && (
+                      <img src={act.image_url} alt={act.name} className="w-14 h-14 rounded-xl object-cover shrink-0" />
+                    )}
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-bold truncate text-white">{act.name}</p>
+                      <div className="flex items-center justify-between text-xs text-slate-300 mt-1">
+                        <span className="text-gold-400 font-extrabold">${act.estimated_cost}</span>
+                        <span>{act.duration_minutes || 120}m • {act.category}</span>
+                      </div>
                     </div>
                   </div>
                 ))}
@@ -698,8 +735,8 @@ export default function BuildItineraryPage() {
               type="date"
               value={newItemDate}
               onChange={(e) => setNewItemDate(e.target.value)}
-              min={activeStop?.arrival_date}
-              max={activeStop?.departure_date}
+              min={activeStopForModal?.arrival_date}
+              max={activeStopForModal?.departure_date}
               required
             />
             <Input

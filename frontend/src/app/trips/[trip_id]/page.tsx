@@ -103,156 +103,158 @@ export default function TripOverviewPage() {
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 animate-fade-in">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-10 animate-fade-in">
       {/* Header Banner */}
-      <div className="glass-panel rounded-3xl p-6 sm:p-8 border border-white/10 space-y-4 shadow-2xl">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="space-y-1.5">
-            <div className="flex items-center gap-2">
+      <div className="glass-panel rounded-3xl p-8 sm:p-10 border border-white/10 space-y-6 shadow-2xl">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div className="space-y-2">
+            <div className="flex items-center gap-2.5">
               <Badge variant="gold">Day-by-Day Itinerary</Badge>
               {trip?.is_public && <Badge variant="neutral">VIP Public</Badge>}
             </div>
-            <h1 className="text-2xl sm:text-4xl font-black text-white tracking-tight">{itinerary.trip_name}</h1>
-            <p className="text-xs text-slate-300">
-              Total Estimated Activity Cost: <strong className="text-gold-400 font-extrabold">${itinerary.total_estimated_cost}</strong> • {itinerary.days.length} Days Experience
+            <h1 className="text-3xl sm:text-5xl font-black text-white tracking-tight">{itinerary.trip_name}</h1>
+            <p className="text-sm sm:text-base text-slate-300">
+              Total Estimated Activity Cost: <strong className="text-gold-400 font-black text-lg">${itinerary.total_estimated_cost}</strong> • {itinerary.days.length} Days Experience
             </p>
           </div>
 
           {/* Quick Action Navigation */}
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-3">
             <button
               onClick={() => window.print()}
-              className="p-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 transition-colors"
+              className="p-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 transition-colors shadow-md"
               title="Print Itinerary"
             >
-              <Printer className="w-4 h-4" />
+              <Printer className="w-5 h-5" />
             </button>
             <Link
               href={`/trips/${tripId}/build`}
-              className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-gold-400 to-amber-500 hover:from-gold-300 hover:to-gold-400 text-slate-950 font-black text-xs shadow-lg shadow-gold-500/20 transition-all flex items-center gap-1.5"
+              className="px-5 py-3 rounded-2xl bg-gradient-to-r from-gold-400 to-amber-500 hover:from-gold-300 hover:to-gold-400 text-slate-950 font-black text-sm shadow-xl shadow-gold-500/20 transition-all flex items-center gap-2"
             >
-              <Layers className="w-3.5 h-3.5" />
+              <Layers className="w-4 h-4" />
               <span>Edit / Builder</span>
             </Link>
             <Link
               href={`/trips/${tripId}/budget`}
-              className="px-4 py-2.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-xs font-bold text-slate-200 border border-slate-700/80 flex items-center gap-1.5 transition-colors"
+              className="px-5 py-3 rounded-2xl bg-slate-900/90 hover:bg-slate-800 text-sm font-bold text-slate-200 border border-slate-700/80 flex items-center gap-2 transition-colors shadow-md"
             >
-              <PieChart className="w-3.5 h-3.5 text-gold-400" />
+              <PieChart className="w-4 h-4 text-gold-400" />
               <span>Budget Breakdown</span>
             </Link>
             <Link
               href={`/trips/${tripId}/calendar`}
-              className="px-4 py-2.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-xs font-bold text-slate-200 border border-slate-700/80 flex items-center gap-1.5 transition-colors"
+              className="px-5 py-3 rounded-2xl bg-slate-900/90 hover:bg-slate-800 text-sm font-bold text-slate-200 border border-slate-700/80 flex items-center gap-2 transition-colors shadow-md"
             >
-              <CalendarDays className="w-3.5 h-3.5 text-brand-400" />
+              <CalendarDays className="w-4 h-4 text-brand-400" />
               <span>Calendar Grid</span>
             </Link>
             <Button
               variant="outline"
-              size="sm"
+              size="md"
               onClick={handleShare}
-              className="text-xs font-bold"
+              className="text-sm font-bold py-3 px-4 rounded-2xl"
             >
-              <Share2 className="w-3.5 h-3.5 mr-1 text-gold-400" />
+              <Share2 className="w-4 h-4 mr-1.5 text-gold-400" />
               <span>Share Trip</span>
             </Button>
           </div>
         </div>
 
         {/* Global Logistics Quick Bar */}
-        <div className="pt-4 border-t border-slate-800/80 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs text-slate-300">
-          <div className="flex items-center gap-2 p-2.5 rounded-xl bg-slate-900/80 border border-slate-800">
-            <Sun className="w-4 h-4 text-amber-400" />
+        <div className="pt-6 border-t border-slate-800/80 grid grid-cols-2 sm:grid-cols-4 gap-4 text-sm text-slate-300">
+          <div className="flex items-center gap-3 p-3.5 rounded-2xl bg-slate-900/80 border border-slate-800 shadow-sm">
+            <Sun className="w-5 h-5 text-amber-400 shrink-0" />
             <div>
-              <span className="text-[10px] text-slate-500 block">Forecast</span>
-              <span className="font-bold text-white">22°C Clear Sky</span>
+              <span className="text-xs text-slate-500 block font-semibold">Forecast</span>
+              <span className="font-bold text-white text-sm">22°C Clear Sky</span>
             </div>
           </div>
-          <div className="flex items-center gap-2 p-2.5 rounded-xl bg-slate-900/80 border border-slate-800">
-            <Clock className="w-4 h-4 text-royal-400" />
+          <div className="flex items-center gap-3 p-3.5 rounded-2xl bg-slate-900/80 border border-slate-800 shadow-sm">
+            <Clock className="w-5 h-5 text-royal-400 shrink-0" />
             <div>
-              <span className="text-[10px] text-slate-500 block">Timezone</span>
-              <span className="font-bold text-white">GMT+2 (CEST)</span>
+              <span className="text-xs text-slate-500 block font-semibold">Timezone</span>
+              <span className="font-bold text-white text-sm">GMT+2 (CEST)</span>
             </div>
           </div>
-          <div className="flex items-center gap-2 p-2.5 rounded-xl bg-slate-900/80 border border-slate-800">
-            <DollarSign className="w-4 h-4 text-gold-400" />
+          <div className="flex items-center gap-3 p-3.5 rounded-2xl bg-slate-900/80 border border-slate-800 shadow-sm">
+            <DollarSign className="w-5 h-5 text-gold-400 shrink-0" />
             <div>
-              <span className="text-[10px] text-slate-500 block">Primary Currency</span>
-              <span className="font-bold text-white">EUR (€) / USD</span>
+              <span className="text-xs text-slate-500 block font-semibold">Primary Currency</span>
+              <span className="font-bold text-white text-sm">EUR (€) / USD</span>
             </div>
           </div>
-          <div className="flex items-center gap-2 p-2.5 rounded-xl bg-slate-900/80 border border-slate-800">
-            <Shield className="w-4 h-4 text-emerald-400" />
+          <div className="flex items-center gap-3 p-3.5 rounded-2xl bg-slate-900/80 border border-slate-800 shadow-sm">
+            <Shield className="w-5 h-5 text-emerald-400 shrink-0" />
             <div>
-              <span className="text-[10px] text-slate-500 block">Safety & Advisory</span>
-              <span className="font-bold text-emerald-400">Level 1 (Normal)</span>
+              <span className="text-xs text-slate-500 block font-semibold">Safety & Advisory</span>
+              <span className="font-bold text-emerald-400 text-sm">Level 1 (Normal)</span>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Day-by-Day Timeline List (Mockup Screen 9: Day 1, Day 2, Physical activity, Expense) */}
-      <div className="space-y-6">
-        {itinerary.days.map((day) => (
-          <div
-            key={day.day_number}
-            className="glass-card rounded-2xl p-6 border border-slate-800 space-y-4"
-          >
-            {/* Day Header */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-800">
-              <div className="flex items-center space-x-3">
-                <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-600 to-accent-500 text-white font-black flex items-center justify-center text-sm shadow-md">
-                  D{day.day_number}
+      {/* Main Content Layout */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        {/* Day-by-Day Timeline List */}
+        <div className="lg:col-span-2 space-y-6">
+          {itinerary.days.map((day) => (
+            <div
+              key={day.day_number}
+              className="glass-card rounded-3xl p-6 sm:p-7 border border-slate-800 space-y-5 shadow-xl"
+            >
+              {/* Day Header */}
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-800">
+                <div className="flex items-center space-x-3.5">
+                  <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-brand-600 to-accent-500 text-white font-black flex items-center justify-center text-base shadow-lg">
+                    D{day.day_number}
+                  </div>
+                  <div>
+                    <h3 className="text-lg font-black text-white flex items-center gap-2">
+                      <span>Day {day.day_number}</span>
+                      <span className="text-sm font-bold text-brand-400">({day.city_name})</span>
+                    </h3>
+                    <span className="text-sm text-slate-400 font-medium">{day.date}</span>
+                  </div>
                 </div>
-                <div>
-                  <h3 className="text-base font-bold text-white flex items-center gap-2">
-                    <span>Day {day.day_number}</span>
-                    <span className="text-xs font-normal text-brand-400">({day.city_name})</span>
-                  </h3>
-                  <span className="text-xs text-slate-400">{day.date}</span>
-                </div>
-              </div>
 
-                <div className="text-xs text-slate-300">
-                  Day Estimated Total: <strong className="text-gold-400 font-extrabold">${day.total_cost}</strong>
+                <div className="text-sm text-slate-300">
+                  Day Estimated Total: <strong className="text-gold-400 font-black text-base">${day.total_cost}</strong>
                 </div>
               </div>
 
               {/* Activities Scheduled this Day */}
-              <div className="space-y-3 pt-1">
+              <div className="space-y-3.5 pt-1">
                 {day.items.length === 0 ? (
-                  <p className="text-xs text-slate-500 py-3 italic">
+                  <p className="text-sm text-slate-500 py-4 italic text-center border border-dashed border-slate-800 rounded-2xl">
                     No scheduled activities for this day yet. Add some in the builder!
                   </p>
                 ) : (
                   day.items.map((item) => (
                     <div
                       key={item.id}
-                      className="bg-slate-900/80 rounded-2xl p-4 border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4 group hover:border-gold-500/30 transition-all"
+                      className="bg-slate-900/90 rounded-2xl p-5 border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4 group hover:border-gold-500/40 transition-all shadow-md"
                     >
-                      <div className="space-y-1.5">
-                        <div className="flex items-center gap-2">
-                          <span className="inline-flex items-center gap-1 text-[10px] uppercase font-extrabold px-2.5 py-0.5 rounded-full bg-brand-500/20 text-brand-300 border border-brand-500/30">
+                      <div className="space-y-2">
+                        <div className="flex items-center gap-2.5">
+                          <span className="inline-flex items-center gap-1.5 text-xs uppercase font-black px-3 py-1 rounded-full bg-brand-500/20 text-brand-300 border border-brand-500/30">
                             {getItemTypeIcon(item.item_type)}
                             <span>{item.item_type}</span>
                           </span>
                           {item.start_time && (
-                            <span className="text-xs text-slate-400 flex items-center gap-1">
-                              <Clock className="w-3 h-3 text-royal-400" />
+                            <span className="text-xs sm:text-sm text-slate-400 font-medium flex items-center gap-1.5">
+                              <Clock className="w-3.5 h-3.5 text-royal-400" />
                               {item.start_time.slice(0, 5)} - {item.end_time?.slice(0, 5)}
                             </span>
                           )}
                         </div>
-                        <h4 className="text-sm font-bold text-white group-hover:text-gold-300 transition-colors">{item.title}</h4>
+                        <h4 className="text-base font-bold text-white group-hover:text-gold-300 transition-colors">{item.title}</h4>
                         {item.description && (
-                          <p className="text-xs text-slate-400">{item.description}</p>
+                          <p className="text-sm text-slate-300">{item.description}</p>
                         )}
                       </div>
 
                       <div className="text-right sm:shrink-0">
-                        <span className="text-sm font-black text-gold-400 block">
+                        <span className="text-base sm:text-lg font-black text-gold-400 block">
                           ${item.estimated_cost}
                         </span>
                       </div>
@@ -266,46 +268,46 @@ export default function TripOverviewPage() {
 
         {/* Travel Preparation & Checklist Sidebar */}
         <div className="space-y-6">
-          <div className="glass-panel rounded-3xl p-6 border border-white/10 space-y-4 shadow-xl">
-            <h3 className="text-sm font-extrabold text-white uppercase tracking-wider flex items-center gap-2">
-              <CheckSquare className="w-4 h-4 text-gold-400" />
+          <div className="glass-panel rounded-3xl p-6 sm:p-7 border border-white/10 space-y-4 shadow-xl">
+            <h3 className="text-base font-black text-white uppercase tracking-wider flex items-center gap-2">
+              <CheckSquare className="w-5 h-5 text-gold-400" />
               <span>Expedition Checklist</span>
             </h3>
-            <p className="text-xs text-slate-400">Keep essential travel documents and bookings confirmed.</p>
-            <div className="space-y-2.5 pt-2">
+            <p className="text-sm text-slate-300">Keep essential travel documents and bookings confirmed.</p>
+            <div className="space-y-3 pt-2">
               {Object.entries(checkedList).map(([task, done]) => (
                 <div
                   key={task}
                   onClick={() => toggleCheck(task)}
-                  className={`p-3 rounded-xl border flex items-center justify-between cursor-pointer transition-all ${
+                  className={`p-3.5 rounded-2xl border flex items-center justify-between cursor-pointer transition-all ${
                     done
-                      ? "bg-brand-500/15 border-brand-500/40 text-slate-200"
+                      ? "bg-brand-500/15 border-brand-500/40 text-slate-100"
                       : "bg-slate-900/60 border-slate-800 text-slate-400 hover:border-slate-700"
                   }`}
                 >
-                  <span className={`text-xs font-medium ${done ? "line-through text-slate-400" : ""}`}>{task}</span>
-                  <CheckCircle2 className={`w-4 h-4 ${done ? "text-brand-400" : "text-slate-600"}`} />
+                  <span className={`text-sm font-semibold ${done ? "line-through text-slate-400" : "text-white"}`}>{task}</span>
+                  <CheckCircle2 className={`w-5 h-5 ${done ? "text-brand-400" : "text-slate-600"}`} />
                 </div>
               ))}
             </div>
           </div>
 
-          <div className="glass-panel rounded-3xl p-6 border border-white/10 space-y-3 shadow-xl">
-            <h3 className="text-sm font-extrabold text-white uppercase tracking-wider flex items-center gap-2">
-              <Compass className="w-4 h-4 text-royal-400" />
+          <div className="glass-panel rounded-3xl p-6 sm:p-7 border border-white/10 space-y-4 shadow-xl">
+            <h3 className="text-base font-black text-white uppercase tracking-wider flex items-center gap-2">
+              <Compass className="w-5 h-5 text-royal-400" />
               <span>Emergency & Concierge</span>
             </h3>
-            <p className="text-xs text-slate-400">Local emergency services & embassy contacts.</p>
-            <div className="space-y-2 pt-1 text-xs text-slate-300">
-              <div className="flex justify-between py-1 border-b border-slate-800">
+            <p className="text-sm text-slate-300">Local emergency services & embassy contacts.</p>
+            <div className="space-y-3 pt-1 text-sm text-slate-200">
+              <div className="flex justify-between py-2 border-b border-slate-800">
                 <span className="text-slate-400">EU Emergency Number</span>
                 <span className="font-bold text-white">112</span>
               </div>
-              <div className="flex justify-between py-1 border-b border-slate-800">
+              <div className="flex justify-between py-2 border-b border-slate-800">
                 <span className="text-slate-400">US Global Hotline</span>
                 <span className="font-bold text-white">+1 (202) 501-4444</span>
               </div>
-              <div className="flex justify-between py-1">
+              <div className="flex justify-between py-2">
                 <span className="text-slate-400">GlobeTrotter VIP Cloud</span>
                 <span className="font-bold text-gold-400">Active</span>
               </div>
@@ -316,3 +318,4 @@ export default function TripOverviewPage() {
     </div>
   );
 }
+

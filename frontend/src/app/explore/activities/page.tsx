@@ -130,58 +130,63 @@ export default function ExploreActivitiesPage() {
 
       {/* Activity Cards List */}
       {isLoading ? (
-        <div className="py-20 text-center text-slate-300 text-sm">Loading activities...</div>
+        <div className="py-24 text-center text-slate-300 text-sm">
+          <div className="w-12 h-12 border-4 border-gold-500 border-t-transparent rounded-full animate-spin mx-auto mb-4" />
+          <p>Loading curated activities...</p>
+        </div>
       ) : activities.length === 0 ? (
-        <div className="text-center py-16 text-slate-400 text-sm">No activities found matching criteria.</div>
+        <div className="text-center py-20 text-slate-300 text-sm bg-neutral-950 rounded-3xl border border-neutral-800">
+          No activities found matching criteria.
+        </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           {activities.map((act) => (
             <div
               key={act.id}
-              className="glass-card rounded-3xl overflow-hidden group border border-neutral-800 flex flex-col justify-between hover:border-gold-500/40 transition-all shadow-xl bg-black"
+              className="glass-card rounded-3xl overflow-hidden group border border-neutral-800 flex flex-col justify-between hover:border-gold-500/50 transition-all shadow-2xl bg-black hover:scale-[1.01]"
             >
-              <div className="relative h-52 w-full overflow-hidden">
+              <div className="relative h-60 w-full overflow-hidden">
                 <img
                   src={act.image_url || "https://images.unsplash.com/photo-1543349689-9a4d426bee8e?w=600"}
                   alt={act.name}
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  className="w-full h-full object-cover group-hover:scale-108 transition-transform duration-500"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black via-black/20 to-transparent" />
-                <div className="absolute top-3.5 left-3.5">
-                  <span className="text-[10px] font-black uppercase px-2.5 py-1 rounded-full bg-black/80 text-emerald-300 border border-emerald-500/30">
+                <div className="absolute inset-0 bg-gradient-to-t from-black via-black/25 to-transparent" />
+                <div className="absolute top-4 left-4">
+                  <span className="text-xs font-black uppercase px-3 py-1 rounded-full bg-black/85 text-emerald-300 border border-emerald-500/40 shadow-md">
                     {act.category}
                   </span>
                 </div>
-                <div className="absolute bottom-3.5 right-3.5 text-sm font-black text-gold-400 bg-black/90 px-3 py-1 rounded-xl border border-gold-500/30">
+                <div className="absolute bottom-4 right-4 text-base font-black text-gold-400 bg-black/90 px-3.5 py-1.5 rounded-2xl border border-gold-500/40 shadow-lg">
                   ${act.estimated_cost}
                 </div>
               </div>
 
-              <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
-                <div>
-                  <h3 className="text-base font-extrabold text-white group-hover:text-gold-300 transition-colors">
+              <div className="p-6 flex-1 flex flex-col justify-between space-y-5">
+                <div className="space-y-2">
+                  <h3 className="text-lg font-black text-white group-hover:text-gold-300 transition-colors">
                     {act.name}
                   </h3>
-                  <p className="text-xs text-slate-300 mt-1.5 line-clamp-2 leading-relaxed">
+                  <p className="text-sm text-slate-300 line-clamp-2 leading-relaxed">
                     {act.description}
                   </p>
                 </div>
 
-                <div className="pt-3 border-t border-neutral-800 flex items-center justify-between text-xs text-slate-300">
-                  <span className="flex items-center gap-1">
-                    <Clock className="w-3.5 h-3.5 text-royal-400" />
+                <div className="pt-4 border-t border-neutral-800 flex items-center justify-between text-sm text-slate-300">
+                  <span className="flex items-center gap-1.5 font-semibold">
+                    <Clock className="w-4 h-4 text-royal-400" />
                     {act.duration_minutes || 120} mins
                   </span>
-                  <span className="text-emerald-400 font-bold">{act.popularity_score}% Rating</span>
+                  <span className="text-emerald-400 font-extrabold">{act.popularity_score}% Rating</span>
                 </div>
 
                 <Button
                   variant="gold"
-                  size="sm"
-                  className="w-full text-xs font-black"
+                  size="md"
+                  className="w-full text-sm font-black py-3 rounded-2xl shadow-md"
                   onClick={() => handleOpenAddToTrip(act)}
                 >
-                  <Plus className="w-3.5 h-3.5 mr-1" />
+                  <Plus className="w-4 h-4 mr-1.5" />
                   <span>Add to Trip Itinerary</span>
                 </Button>
               </div>

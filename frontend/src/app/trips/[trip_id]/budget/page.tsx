@@ -128,40 +128,41 @@ export default function TripBudgetPage() {
   ];
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 animate-fade-in">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-10 animate-fade-in">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-6">
-        <div>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 border-b border-slate-800 pb-6">
+        <div className="space-y-1.5">
           <div className="flex items-center gap-2 mb-1">
             <Link
               href={`/trips/${tripId}`}
-              className="text-xs text-gold-400 hover:text-gold-300 font-bold flex items-center gap-1"
+              className="text-sm text-gold-400 hover:text-gold-300 font-bold flex items-center gap-1.5"
             >
-              <ArrowLeft className="w-3.5 h-3.5" /> Back to Itinerary
+              <ArrowLeft className="w-4 h-4" /> Back to Itinerary
             </Link>
           </div>
-          <h1 className="text-3xl font-black text-white tracking-tight">Trip Budget & Cost Breakdown</h1>
-          <p className="text-xs text-slate-400 mt-1">
+          <h1 className="text-3xl sm:text-5xl font-black text-white tracking-tight">Trip Budget & Cost Breakdown</h1>
+          <p className="text-sm sm:text-base text-slate-300">
             Calculated dynamically from scheduled itinerary items and logged trip expenses.
           </p>
         </div>
 
-        <div className="flex items-center gap-2 self-start sm:self-auto">
+        <div className="flex items-center gap-3 self-start sm:self-auto">
           <Button
             variant="secondary"
-            size="sm"
+            size="md"
             onClick={exportCSV}
-            className="text-xs font-bold"
+            className="text-sm font-bold py-3 px-4 rounded-2xl shadow-md"
           >
-            <Download className="w-3.5 h-3.5 mr-1" />
+            <Download className="w-4 h-4 mr-2" />
             <span>Export CSV</span>
           </Button>
           <Button
             variant="gold"
-            size="sm"
+            size="md"
             onClick={() => setIsAddExpenseModalOpen(true)}
+            className="text-sm font-black py-3 px-5 rounded-2xl shadow-xl shadow-gold-500/20"
           >
-            <Plus className="w-4 h-4 mr-1" />
+            <Plus className="w-5 h-5 mr-1.5" />
             <span>Log Custom Expense</span>
           </Button>
         </div>
@@ -169,57 +170,57 @@ export default function TripBudgetPage() {
 
       {/* Overview Stat Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-4 gap-6">
-        <div className="glass-card rounded-3xl p-6 border border-white/10 space-y-2 hover:border-gold-500/40">
-          <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Total Estimated Cost</span>
-          <div className="text-3xl font-black text-gold-400">${budget.total}</div>
-          <span className="text-[11px] text-slate-400">Across all {budget.days} days of the trip</span>
+        <div className="glass-card rounded-3xl p-7 border border-white/10 space-y-2 hover:border-gold-500/40 shadow-xl">
+          <span className="text-xs font-black uppercase tracking-wider text-slate-400">Total Estimated Cost</span>
+          <div className="text-4xl font-black text-gold-400">${budget.total}</div>
+          <span className="text-xs text-slate-300 font-medium">Across all {budget.days} days of the trip</span>
         </div>
 
-        <div className="glass-card rounded-3xl p-6 border border-white/10 space-y-2 hover:border-brand-500/40">
-          <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Average Spend / Day</span>
-          <div className="text-3xl font-black text-brand-300">${budget.average_per_day}</div>
-          <span className="text-[11px] text-slate-400">Duration: {budget.days} Days</span>
+        <div className="glass-card rounded-3xl p-7 border border-white/10 space-y-2 hover:border-brand-500/40 shadow-xl">
+          <span className="text-xs font-black uppercase tracking-wider text-slate-400">Average Spend / Day</span>
+          <div className="text-4xl font-black text-brand-300">${budget.average_per_day}</div>
+          <span className="text-xs text-slate-300 font-medium">Duration: {budget.days} Days</span>
         </div>
 
-        <div className="glass-card rounded-3xl p-6 border border-white/10 space-y-2 hover:border-royal-500/40">
+        <div className="glass-card rounded-3xl p-7 border border-white/10 space-y-2 hover:border-royal-500/40 shadow-xl">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Cost / Traveler</span>
-            <span className="text-[10px] text-gold-400 font-bold">{travelerCount} Persons</span>
+            <span className="text-xs font-black uppercase tracking-wider text-slate-400">Cost / Traveler</span>
+            <span className="text-xs text-gold-400 font-black px-2.5 py-0.5 rounded-full bg-gold-500/20">{travelerCount} Persons</span>
           </div>
-          <div className="text-3xl font-black text-royal-300">${splitAmount}</div>
-          <span className="text-[11px] text-slate-400">Even split calculation</span>
+          <div className="text-4xl font-black text-royal-300">${splitAmount}</div>
+          <span className="text-xs text-slate-300 font-medium">Even split calculation</span>
         </div>
 
-        <div className="glass-card rounded-3xl p-6 border border-white/10 space-y-2 hover:border-accent-500/40">
-          <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Expenses Logged</span>
-          <div className="text-3xl font-black text-accent-400">{expenses.length} Records</div>
-          <span className="text-[11px] text-slate-400">Manual bookings and receipts</span>
+        <div className="glass-card rounded-3xl p-7 border border-white/10 space-y-2 hover:border-accent-500/40 shadow-xl">
+          <span className="text-xs font-black uppercase tracking-wider text-slate-400">Expenses Logged</span>
+          <div className="text-4xl font-black text-accent-400">{expenses.length} Records</div>
+          <span className="text-xs text-slate-300 font-medium">Manual bookings and receipts</span>
         </div>
       </div>
 
       {/* Group Cost Splitting Calculator */}
-      <div className="glass-panel rounded-3xl p-6 border border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-xl">
-        <div className="flex items-center space-x-3 text-center sm:text-left">
-          <div className="w-10 h-10 rounded-xl bg-gold-500/20 text-gold-400 flex items-center justify-center font-bold">
-            <Calculator className="w-5 h-5" />
+      <div className="glass-panel rounded-3xl p-7 border border-white/10 flex flex-col sm:flex-row items-center justify-between gap-6 shadow-2xl">
+        <div className="flex items-center space-x-4 text-center sm:text-left">
+          <div className="w-12 h-12 rounded-2xl bg-gold-500/20 text-gold-400 flex items-center justify-center font-bold shadow-md">
+            <Calculator className="w-6 h-6" />
           </div>
           <div>
-            <h4 className="text-sm font-bold text-white">Group Cost Splitting Simulator</h4>
-            <p className="text-xs text-slate-400">Adjust the number of traveling companions to distribute estimated total expenses.</p>
+            <h4 className="text-base font-black text-white">Group Cost Splitting Simulator</h4>
+            <p className="text-sm text-slate-300">Adjust the number of traveling companions to distribute estimated total expenses.</p>
           </div>
         </div>
 
-        <div className="flex items-center space-x-3 shrink-0">
+        <div className="flex items-center space-x-4 shrink-0">
           <button
             onClick={() => setTravelerCount((c) => Math.max(1, c - 1))}
-            className="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-bold"
+            className="w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-black text-lg transition-colors shadow-md"
           >
             -
           </button>
-          <span className="text-sm font-black text-gold-400">{travelerCount} Travelers</span>
+          <span className="text-base font-black text-gold-400">{travelerCount} Travelers</span>
           <button
             onClick={() => setTravelerCount((c) => c + 1)}
-            className="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-bold"
+            className="w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-black text-lg transition-colors shadow-md"
           >
             +
           </button>

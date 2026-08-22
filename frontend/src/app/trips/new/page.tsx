@@ -172,39 +172,41 @@ export default function CreateTripPage() {
       </div>
 
       {/* 1-Click Itinerary Templates Ribbon */}
-      <div className="space-y-3">
+      <div className="space-y-4">
         <div className="flex items-center gap-2">
-          <Zap className="w-4 h-4 text-gold-400" />
-          <h2 className="text-xs font-extrabold uppercase tracking-wider text-emerald-400">
+          <Zap className="w-5 h-5 text-gold-400" />
+          <h2 className="text-sm font-black uppercase tracking-wider text-emerald-400">
             Quick-Start 1-Click Templates (Recommended for Beginners)
           </h2>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
           {PRESET_TEMPLATES.map((tpl) => {
             const isSelected = selectedTemplate === tpl.id;
             return (
               <div
                 key={tpl.id}
                 onClick={() => applyTemplate(tpl)}
-                className={`cursor-pointer rounded-2xl p-4 border flex flex-col justify-between space-y-3 transition-all ${
+                className={`cursor-pointer rounded-3xl p-4 border flex flex-col justify-between space-y-3.5 transition-all shadow-lg ${
                   isSelected
-                    ? "bg-gold-500/20 border-gold-500 ring-2 ring-gold-500/50 shadow-gold-glow"
-                    : "bg-neutral-900 border-neutral-800 hover:border-gold-500/40"
+                    ? "bg-gold-500/20 border-gold-500 ring-2 ring-gold-500/50 shadow-gold-glow scale-[1.02]"
+                    : "bg-neutral-900 border-neutral-800 hover:border-gold-500/40 hover:scale-[1.01]"
                 }`}
               >
-                <div className="relative h-28 w-full rounded-xl overflow-hidden">
+                <div className="relative h-36 w-full rounded-2xl overflow-hidden">
                   <img src={tpl.image} alt={tpl.name} className="w-full h-full object-cover" />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent" />
-                  <span className="absolute bottom-1.5 left-2 text-[10px] font-black text-gold-400 bg-black/80 px-2 py-0.5 rounded">
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent" />
+                  <span className="absolute bottom-2 left-2.5 text-xs font-black text-gold-400 bg-black/85 px-2.5 py-1 rounded-lg border border-gold-500/30">
                     {tpl.days} Days
                   </span>
                 </div>
-                <div>
-                  <h4 className="text-xs font-bold text-white line-clamp-2">{tpl.name}</h4>
-                  <span className="text-[10px] text-emerald-400 font-semibold">{tpl.cityName}</span>
+                <div className="space-y-1">
+                  <h4 className="text-sm font-bold text-white line-clamp-2">{tpl.name}</h4>
+                  <span className="text-xs text-emerald-400 font-bold">{tpl.cityName}</span>
                 </div>
-                <div className="text-[10px] text-center py-1.5 rounded-lg bg-black text-gold-400 font-black border border-neutral-800">
+                <div className={`text-xs text-center py-2 rounded-xl font-extrabold border transition-colors ${
+                  isSelected ? "bg-gold-400 text-black border-gold-400" : "bg-black text-gold-400 border-neutral-800"
+                }`}>
                   {isSelected ? "✓ Template Selected" : "Click to Apply"}
                 </div>
               </div>
@@ -214,10 +216,10 @@ export default function CreateTripPage() {
       </div>
 
       {/* Main Wizard Form */}
-      <div className="glass-panel rounded-3xl p-6 sm:p-10 border border-neutral-800 shadow-2xl bg-black">
-        <form onSubmit={handleSubmit} className="space-y-6">
+      <div className="glass-panel rounded-3xl p-8 sm:p-12 border border-neutral-800 shadow-2xl bg-black">
+        <form onSubmit={handleSubmit} className="space-y-8">
           {/* Trip Name & Image */}
-          <div className="space-y-4">
+          <div className="space-y-5">
             <Input
               label="Trip Name"
               value={formData.name}
@@ -233,21 +235,21 @@ export default function CreateTripPage() {
               placeholder="https://images.unsplash.com/..."
             />
 
-            <div className="space-y-1.5">
-              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-300">
+            <div className="space-y-2">
+              <label className="block text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-300">
                 Description / Trip Goals
               </label>
               <textarea
-                rows={2}
+                rows={3}
                 value={formData.description}
                 onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                className="w-full bg-neutral-900 border border-neutral-800 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-gold-500"
+                className="w-full bg-neutral-900 border border-neutral-800 rounded-2xl px-4 py-3 text-base text-white placeholder-slate-500 focus:outline-none focus:border-gold-500"
               />
             </div>
           </div>
 
           {/* Dates */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
             <Input
               label="Start Date"
               type="date"
@@ -265,11 +267,11 @@ export default function CreateTripPage() {
           </div>
 
           {/* Visual City Selector Grid with Photos */}
-          <div className="space-y-3">
-            <label className="block text-xs font-semibold uppercase tracking-wider text-emerald-400">
+          <div className="space-y-4">
+            <label className="block text-sm font-bold uppercase tracking-wider text-emerald-400">
               Select Starting Destination City ({cities.length} available)
             </label>
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3.5 max-h-72 overflow-y-auto pr-1">
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 max-h-80 overflow-y-auto pr-1">
               {cities.map((city) => {
                 const isSelected = selectedCityId === city.id;
                 return (
@@ -281,13 +283,13 @@ export default function CreateTripPage() {
                         setFormData((prev) => ({ ...prev, coverImageUrl: city.image_url || prev.coverImageUrl }));
                       }
                     }}
-                    className={`cursor-pointer rounded-2xl overflow-hidden border text-left transition-all relative group ${
+                    className={`cursor-pointer rounded-2xl overflow-hidden border text-left transition-all relative group shadow-md ${
                       isSelected
-                        ? "bg-neutral-900 border-gold-500 ring-2 ring-gold-500/50 shadow-gold-glow"
+                        ? "bg-neutral-900 border-gold-500 ring-2 ring-gold-500/50 shadow-gold-glow scale-[1.02]"
                         : "bg-neutral-900 border-neutral-800 hover:border-neutral-700"
                     }`}
                   >
-                    <div className="relative h-24 w-full overflow-hidden">
+                    <div className="relative h-28 w-full overflow-hidden">
                       <img
                         src={city.image_url || "https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=400"}
                         alt={city.name}
@@ -295,14 +297,14 @@ export default function CreateTripPage() {
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-black via-black/30 to-transparent" />
                       {isSelected && (
-                        <div className="absolute top-2 right-2 bg-gold-400 text-black rounded-full p-0.5 font-bold">
-                          <Check className="w-3.5 h-3.5" />
+                        <div className="absolute top-2.5 right-2.5 bg-gold-400 text-black rounded-full p-1 font-bold shadow-lg">
+                          <Check className="w-4 h-4" />
                         </div>
                       )}
                     </div>
-                    <div className="p-3">
-                      <h4 className="text-xs font-bold text-white truncate">{city.name}</h4>
-                      <span className="text-[10px] text-emerald-400 font-semibold block truncate">{city.country}</span>
+                    <div className="p-3.5 space-y-0.5">
+                      <h4 className="text-sm font-bold text-white truncate">{city.name}</h4>
+                      <span className="text-xs text-emerald-400 font-semibold block truncate">{city.country}</span>
                     </div>
                   </div>
                 );
@@ -311,22 +313,25 @@ export default function CreateTripPage() {
           </div>
 
           {/* Actions */}
-          <div className="pt-4 border-t border-neutral-800 flex justify-end gap-3">
+          <div className="pt-6 border-t border-neutral-800 flex justify-end gap-4">
             <Button
               type="button"
               variant="ghost"
+              size="lg"
               onClick={() => router.push("/dashboard")}
+              className="text-sm font-bold"
             >
               Cancel
             </Button>
             <Button
               type="submit"
               variant="gold"
+              size="lg"
               isLoading={isLoading}
-              className="px-8 font-black"
+              className="px-10 font-black text-sm py-4 rounded-2xl shadow-xl shadow-gold-500/20"
             >
               <span>Save & Build Itinerary</span>
-              <ArrowRight className="w-4 h-4 ml-2" />
+              <ArrowRight className="w-5 h-5 ml-2" />
             </Button>
           </div>
         </form>

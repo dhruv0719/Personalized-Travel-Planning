@@ -60,27 +60,27 @@ export default function TripCalendarPage() {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 animate-fade-in">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-10 animate-fade-in">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-6">
-        <div>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 border-b border-slate-800 pb-6">
+        <div className="space-y-1.5">
           <div className="flex items-center gap-2 mb-1">
             <Link
               href={`/trips/${tripId}`}
-              className="text-xs text-gold-400 hover:text-gold-300 font-bold flex items-center gap-1"
+              className="text-sm text-gold-400 hover:text-gold-300 font-bold flex items-center gap-1.5"
             >
-              <ArrowLeft className="w-3.5 h-3.5" /> Back to Itinerary
+              <ArrowLeft className="w-4 h-4" /> Back to Itinerary
             </Link>
           </div>
-          <h1 className="text-3xl font-black text-white tracking-tight">Calendar & Timeline Schedule</h1>
-          <p className="text-xs text-slate-400 mt-1">
+          <h1 className="text-3xl sm:text-5xl font-black text-white tracking-tight">Calendar & Timeline Schedule</h1>
+          <p className="text-sm sm:text-base text-slate-300">
             Visual day-by-day calendar view for {trip.name} ({formatIndianDate(trip.start_date)} to {formatIndianDate(trip.end_date)})
           </p>
         </div>
 
         <Link
           href={`/trips/${tripId}/build`}
-          className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-gold-400 to-amber-500 hover:from-gold-300 hover:to-gold-400 text-slate-950 font-black text-xs shadow-md transition-all self-start sm:self-auto"
+          className="px-6 py-3 rounded-2xl bg-gradient-to-r from-gold-400 to-amber-500 hover:from-gold-300 hover:to-gold-400 text-slate-950 font-black text-sm shadow-xl shadow-gold-500/20 transition-all self-start sm:self-auto"
         >
           <span>Open in Builder</span>
         </Link>
@@ -89,13 +89,13 @@ export default function TripCalendarPage() {
       {/* Calendar Grid Selector */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* Dates Ribbon */}
-        <div className="lg:col-span-1 glass-panel rounded-3xl p-6 border border-white/10 space-y-4 shadow-xl">
-          <h2 className="text-xs font-black uppercase tracking-wider text-slate-300 flex items-center gap-2">
-            <CalendarIcon className="w-4 h-4 text-gold-400" />
+        <div className="lg:col-span-1 glass-panel rounded-3xl p-7 border border-white/10 space-y-5 shadow-2xl">
+          <h2 className="text-sm font-black uppercase tracking-wider text-slate-200 flex items-center gap-2">
+            <CalendarIcon className="w-5 h-5 text-gold-400" />
             <span>Trip Itinerary Dates</span>
           </h2>
 
-          <div className="space-y-2 max-h-[500px] overflow-y-auto pr-1">
+          <div className="space-y-3 max-h-[520px] overflow-y-auto pr-1">
             {sortedDates.map((dateStr, idx) => {
               const count = (calendarData[dateStr] || []).length;
               const isSelected = selectedDate === dateStr;
@@ -104,15 +104,15 @@ export default function TripCalendarPage() {
                 <div
                   key={dateStr}
                   onClick={() => setSelectedDate(dateStr)}
-                  className={`p-3.5 rounded-2xl border cursor-pointer transition-all flex items-center justify-between ${
+                  className={`p-4 rounded-2xl border cursor-pointer transition-all flex items-center justify-between shadow-md ${
                     isSelected
-                      ? "bg-gradient-to-r from-brand-500/20 to-gold-500/20 border-gold-500 text-white shadow-md ring-1 ring-gold-500/50"
-                      : "bg-slate-900/60 border-slate-800 text-slate-400 hover:border-slate-700 hover:text-slate-200"
+                      ? "bg-gradient-to-r from-brand-500/25 to-gold-500/25 border-gold-500 text-white shadow-xl ring-2 ring-gold-500/50 scale-[1.02]"
+                      : "bg-slate-900/70 border-slate-800 text-slate-400 hover:border-slate-700 hover:text-slate-200"
                   }`}
                 >
-                  <div>
-                    <span className="text-xs font-bold block text-white">Day {idx + 1}</span>
-                    <span className="text-[11px] text-slate-400">{formatIndianDate(dateStr)}</span>
+                  <div className="space-y-0.5">
+                    <span className="text-sm font-bold block text-white">Day {idx + 1}</span>
+                    <span className="text-xs text-slate-300">{formatIndianDate(dateStr)}</span>
                   </div>
                   <Badge variant={count > 0 ? "gold" : "neutral"}>
                     {count} {count === 1 ? "Item" : "Items"}
@@ -124,19 +124,19 @@ export default function TripCalendarPage() {
         </div>
 
         {/* Timeline Detail of Selected Date */}
-        <div className="lg:col-span-2 glass-panel rounded-3xl p-6 sm:p-8 border border-white/10 space-y-6 shadow-xl">
-          <div className="flex items-center justify-between border-b border-slate-800 pb-4">
-            <div>
-              <span className="text-[10px] text-gold-400 font-extrabold uppercase tracking-wider">
+        <div className="lg:col-span-2 glass-panel rounded-3xl p-7 sm:p-9 border border-white/10 space-y-6 shadow-2xl">
+          <div className="flex items-center justify-between border-b border-slate-800 pb-5">
+            <div className="space-y-0.5">
+              <span className="text-xs text-gold-400 font-extrabold uppercase tracking-wider">
                 Schedule Details
               </span>
-              <h3 className="text-xl font-bold text-white tracking-tight">{formatIndianDate(selectedDate)}</h3>
+              <h3 className="text-2xl font-black text-white tracking-tight">{formatIndianDate(selectedDate)}</h3>
             </div>
             <Link
               href={`/trips/${tripId}/build`}
-              className="text-xs font-bold text-gold-400 hover:underline flex items-center gap-1"
+              className="text-sm font-bold text-gold-400 hover:underline flex items-center gap-1.5"
             >
-              <Plus className="w-3.5 h-3.5" /> Add to this date
+              <Plus className="w-4 h-4" /> Add to this date
             </Link>
           </div>
 
