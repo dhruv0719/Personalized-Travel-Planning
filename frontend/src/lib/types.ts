@@ -100,6 +100,13 @@ export interface TripItineraryResponse {
 
 export interface BudgetSummary {
   total: number;
+  allocated_budget: number;
+  total_itinerary_cost: number;
+  total_expenses_cost: number;
+  remaining_budget: number;
+  is_over_budget: boolean;
+  over_budget_amount: number;
+  budget_usage_percentage: number;
   transport: number;
   accommodation: number;
   food: number;

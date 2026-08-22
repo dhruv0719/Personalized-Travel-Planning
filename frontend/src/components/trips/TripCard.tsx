@@ -6,6 +6,7 @@ import { Calendar, MapPin, DollarSign, ArrowRight, Share2, Trash2 } from "lucide
 import { Trip } from "@/lib/types";
 import { Badge } from "@/components/ui/Badge";
 import { formatIndianDate } from "@/lib/date";
+import { formatCurrency } from "@/lib/currency";
 
 interface TripCardProps {
   trip: Trip;
@@ -72,9 +73,17 @@ export const TripCard: React.FC<TripCardProps> = ({ trip, onDelete, onShare }) =
 
         {/* Highlights Bar */}
         <div className="flex items-center justify-between pt-3 border-t border-slate-800/80 text-xs text-slate-400">
-          <div className="flex items-center gap-1">
-            <MapPin className="w-3.5 h-3.5 text-brand-400" />
-            <span>{trip.stop_count || 1} {trip.stop_count === 1 ? "City" : "Cities"}</span>
+          <div className="flex items-center gap-3">
+            <div className="flex items-center gap-1">
+              <MapPin className="w-3.5 h-3.5 text-brand-400" />
+              <span>{trip.stop_count || 1} {trip.stop_count === 1 ? "City" : "Cities"}</span>
+            </div>
+            {trip.total_budget !== undefined && trip.total_budget > 0 && (
+              <div className="flex items-center gap-1 text-slate-300">
+                <DollarSign className="w-3.5 h-3.5 text-emerald-400" />
+                <span>{formatCurrency(trip.total_budget)}</span>
+              </div>
+            )}
           </div>
 
           <div className="flex items-center space-x-1">

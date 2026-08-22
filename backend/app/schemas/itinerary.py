@@ -1,6 +1,6 @@
 from datetime import date, time, datetime
 from typing import Optional, List, Any
-from pydantic import BaseModel, ConfigDict, model_validator
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 from app.schemas.activity import ActivityResponse
 
 
@@ -13,7 +13,7 @@ class ItineraryItemBase(BaseModel):
     date: date
     start_time: Optional[time] = None
     end_time: Optional[time] = None
-    estimated_cost: float = 0.0
+    estimated_cost: float = Field(0.0, ge=0, description="Estimated cost must be non-negative")
     notes: Optional[str] = None
     order_index: int = 1
 
@@ -37,7 +37,7 @@ class ItineraryItemUpdate(BaseModel):
     date: Optional[date] = None
     start_time: Optional[time] = None
     end_time: Optional[time] = None
-    estimated_cost: Optional[float] = None
+    estimated_cost: Optional[float] = Field(None, ge=0, description="Estimated cost must be non-negative")
     notes: Optional[str] = None
     order_index: Optional[int] = None
 

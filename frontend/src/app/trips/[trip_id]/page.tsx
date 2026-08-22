@@ -20,6 +20,7 @@ import { TripItineraryResponse, Trip } from "@/lib/types";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { formatIndianDate } from "@/lib/date";
+import { formatCurrency } from "@/lib/currency";
 
 export default function TripOverviewPage() {
   const params = useParams();
@@ -78,7 +79,7 @@ export default function TripOverviewPage() {
             </div>
             <h1 className="text-2xl sm:text-4xl font-black text-white tracking-tight">{itinerary.trip_name}</h1>
             <p className="text-xs text-slate-400">
-              Total Estimated Activity Cost: <strong className="text-emerald-400">${itinerary.total_estimated_cost}</strong> • {itinerary.days.length} Days
+              Total Estimated Activity Cost: <strong className="text-emerald-400">{formatCurrency(itinerary.total_estimated_cost)}</strong> • {itinerary.days.length} Days
             </p>
           </div>
 
@@ -141,7 +142,7 @@ export default function TripOverviewPage() {
               </div>
 
               <div className="text-xs text-slate-400">
-                Day Estimated Total: <strong className="text-emerald-400">${day.total_cost}</strong>
+                Day Estimated Total: <strong className="text-emerald-400">{formatCurrency(day.total_cost)}</strong>
               </div>
             </div>
 
@@ -176,8 +177,8 @@ export default function TripOverviewPage() {
                     </div>
 
                     <div className="text-right sm:shrink-0">
-                      <span className="text-sm font-bold text-emerald-400 block">
-                        ${item.estimated_cost}
+                      <span className={`text-sm font-bold block ${Number(item.estimated_cost) === 0 ? "text-slate-400" : "text-emerald-400"}`}>
+                        {Number(item.estimated_cost) === 0 ? "Free ($0.00)" : formatCurrency(item.estimated_cost)}
                       </span>
                     </div>
                   </div>

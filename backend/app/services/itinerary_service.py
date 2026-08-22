@@ -84,6 +84,7 @@ class ItineraryService:
             day_data = date_map[d]
             # sort items by order_index / start_time
             day_data["items"].sort(key=lambda x: (x.order_index, x.start_time or ""))
+            day_data["total_cost"] = round(day_data["total_cost"], 2)
             sorted_days.append(DayItineraryResponse(**day_data))
             total_estimated += day_data["total_cost"]
 

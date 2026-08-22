@@ -36,9 +36,12 @@ class TripService:
 
         results = []
         for trip in trips:
-            stop_count = db.query(TripStop).filter(TripStop.trip_id == trip.id).count()
+            stops = db.query(TripStop).filter(TripStop.trip_id == trip.id).all()
+            stop_count = len(stops)
+            total_budget = round(sum(float(s.budget or 0.0) for s in stops), 2)
             resp = TripResponse.model_validate(trip)
             resp.stop_count = stop_count
+            resp.total_budget = total_budget
             results.append(resp)
 
         return results
