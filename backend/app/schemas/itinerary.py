@@ -1,0 +1,63 @@
+from datetime import date, time, datetime
+from typing import Optional, List, Any
+from pydantic import BaseModel, ConfigDict
+from app.schemas.activity import ActivityResponse
+
+
+class ItineraryItemBase(BaseModel):
+    trip_stop_id: str
+    activity_id: Optional[str] = None
+    item_type: str = "activity"  # activity, transport, hotel, meal, other
+    title: str
+    description: Optional[str] = None
+    date: date
+    start_time: Optional[time] = None
+    end_time: Optional[time] = None
+    estimated_cost: float = 0.0
+    notes: Optional[str] = None
+    order_index: int = 1
+
+
+class ItineraryItemCreate(ItineraryItemBase):
+    pass
+
+
+class ItineraryItemUpdate(BaseModel):
+    activity_id: Optional[str] = None
+    item_type: Optional[str] = None
+    title: Optional[str] = None
+    description: Optional[str] = None
+    date: Optional[date] = None
+    start_time: Optional[time] = None
+    end_time: Optional[time] = None
+    estimated_cost: Optional[float] = None
+    notes: Optional[str] = None
+    order_index: Optional[int] = None
+
+
+class ItineraryItemReorder(BaseModel):
+    item_ids: List[str]
+
+
+class ItineraryItemResponse(ItineraryItemBase):
+    id: str
+    created_at: datetime
+    updated_at: datetime
+    activity: Optional[ActivityResponse] = None
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class DayItineraryResponse(BaseModel):
+    date: date
+    day_number: int
+    city_name: str
+    items: List[ItineraryItemResponse] = []
+    total_cost: float = 0.0
+
+
+class TripItineraryResponse(BaseModel):
+    trip_id: str
+    trip_name: str
+    days: List[DayItineraryResponse] = []
+    total_estimated_cost: float = 0.0
