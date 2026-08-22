@@ -1,9 +1,11 @@
 from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
+from sqlalchemy import or_
 from app.db.database import get_db
 from app.db.models.activity import Activity
 from app.schemas.activity import ActivityResponse, ActivityCreate, ActivityUpdate
+from app.core.search_utils import get_search_variations, escape_like, unaccent
 
 router = APIRouter(prefix="/activities", tags=["Activities & Things To Do"])
 
@@ -23,12 +25,17 @@ def list_activities(
 ):
     query = db.query(Activity)
 
-    if search:
-        query = query.filter((Activity.name.ilike(f"%{search}%")) | (Activity.description.ilike(f"%{search}%")))
+    # Contradictory filters handling (Edge Case 5.3)
+    if min_cost is not None and max_cost is not None and min_cost > max_cost:
+        min_cost, max_cost = max_cost, min_cost
+
     if city_id:
         query = query.filter(Activity.city_id == city_id)
+
     if category:
-        query = query.filter(Activity.category.ilike(f"%{category}%"))
+        cat_escaped = escape_like(category.strip())
+        query = query.filter(Activity.category.ilike(f"%{cat_escaped}%", escape="\\"))
+
     if min_cost is not None:
         query = query.filter(Activity.estimated_cost >= min_cost)
     if max_cost is not None:
@@ -45,7 +52,20 @@ def list_activities(
     elif sort_by == "duration":
         query = query.order_by(Activity.duration_minutes.asc())
 
-    return query.offset(offset).limit(limit).all()
+    activities = query.all()
+
+    # Robust Unicode, Non-ASCII & Wildcard Search Matching (Edge Cases 5.1 & 5.2)
+    if search:
+        search_norm = unaccent(search).lower().strip()
+        filtered = []
+        for act in activities:
+            name_norm = unaccent(act.name or "").lower()
+            desc_norm = unaccent(act.description or "").lower()
+            if search_norm in name_norm or search_norm in desc_norm:
+                filtered.append(act)
+        activities = filtered
+
+    return activities[offset: offset + limit]
 
 
 @router.get("/{activity_id}", response_model=ActivityResponse, summary="Get activity details")

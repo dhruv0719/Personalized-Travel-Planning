@@ -31,12 +31,15 @@ export const TripCard: React.FC<TripCardProps> = ({ trip, onDelete, onShare }) =
   const formatDate = (dateStr: string) => formatIndianDate(dateStr);
 
   return (
-    <div className="glass-card rounded-3xl overflow-hidden flex flex-col group border border-white/10 hover:border-gold-500/40 transition-all duration-300 shadow-2xl hover:shadow-vip-card">
+    <div className="glass-card rounded-3xl overflow-hidden flex flex-col group border border-white/10 hover:border-gold-500/40 transition-all duration-300 shadow-2xl hover:shadow-vip-card bg-black">
       {/* Cover Image Header */}
       <div className="relative h-56 w-full overflow-hidden bg-slate-900">
         <img
           src={trip.cover_image_url || "https://images.unsplash.com/photo-1488646953014-85cb44e25828?w=800&auto=format&fit=crop&q=80"}
           alt={trip.name}
+          onError={(e) => {
+            (e.currentTarget as HTMLImageElement).src = "https://images.unsplash.com/photo-1488646953014-85cb44e25828?w=800&auto=format&fit=crop&q=80";
+          }}
           className="w-full h-full object-cover group-hover:scale-108 transition-transform duration-500"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/40 to-transparent" />
@@ -61,11 +64,11 @@ export const TripCard: React.FC<TripCardProps> = ({ trip, onDelete, onShare }) =
       {/* Card Content */}
       <div className="p-6 flex-1 flex flex-col justify-between space-y-4">
         <div className="space-y-2">
-          <h3 className="text-lg sm:text-xl font-black text-white group-hover:text-gold-300 transition-colors line-clamp-1">
+          <h3 className="text-lg sm:text-xl font-black text-white group-hover:text-gold-300 transition-colors line-clamp-1 break-words">
             {trip.name}
           </h3>
           {trip.description && (
-            <p className="text-sm text-slate-300 line-clamp-2 leading-relaxed">
+            <p className="text-sm text-slate-300 line-clamp-2 leading-relaxed break-words">
               {trip.description}
             </p>
           )}
@@ -105,7 +108,7 @@ export const TripCard: React.FC<TripCardProps> = ({ trip, onDelete, onShare }) =
                   e.preventDefault();
                   onDelete(trip.id);
                 }}
-                className="p-2 rounded-xl text-slate-400 hover:text-red-400 hover:bg-slate-800/90 transition-colors"
+                className="p-2 rounded-xl text-slate-400 hover:text-rose-400 hover:bg-slate-800/90 transition-colors"
                 title="Delete trip"
               >
                 <Trash2 className="w-4 h-4" />
@@ -114,22 +117,14 @@ export const TripCard: React.FC<TripCardProps> = ({ trip, onDelete, onShare }) =
           </div>
         </div>
 
-        {/* Action Buttons */}
-        <div className="grid grid-cols-2 gap-2.5 pt-1">
-          <Link
-            href={`/trips/${trip.id}`}
-            className="flex items-center justify-center space-x-2 py-3 px-4 rounded-2xl bg-slate-900/90 hover:bg-slate-800 text-sm font-bold text-slate-200 border border-slate-700/80 transition-all hover:border-slate-600 shadow-md"
-          >
-            <span>Overview</span>
-          </Link>
-          <Link
-            href={`/trips/${trip.id}/build`}
-            className="flex items-center justify-center space-x-2 py-3 px-4 rounded-2xl bg-gradient-to-r from-gold-500/20 via-amber-500/20 to-gold-500/30 hover:from-gold-500/30 hover:to-amber-500/40 text-gold-300 border border-gold-500/40 text-sm font-extrabold transition-all shadow-md"
-          >
-            <span>Build Plan</span>
-            <ArrowRight className="w-4 h-4 text-gold-400" />
-          </Link>
-        </div>
+        {/* Action Button */}
+        <Link
+          href={`/trips/${trip.id}`}
+          className="w-full mt-2 py-3 rounded-2xl bg-slate-900/90 hover:bg-gradient-to-r hover:from-gold-400 hover:to-amber-500 text-slate-200 hover:text-slate-950 font-black text-sm border border-slate-700/80 hover:border-transparent transition-all duration-200 flex items-center justify-center gap-2 group/btn shadow-md"
+        >
+          <span>View Detailed Itinerary</span>
+          <ArrowRight className="w-4 h-4 text-gold-400 group-hover/btn:text-slate-950 group-hover/btn:translate-x-1 transition-all" />
+        </Link>
       </div>
     </div>
   );

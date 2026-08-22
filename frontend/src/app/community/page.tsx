@@ -30,6 +30,8 @@ export default function CommunityPage() {
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [likedPosts, setLikedPosts] = useState<Record<string, boolean>>({});
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [likingPostId, setLikingPostId] = useState<string | null>(null);
 
   // Form
   const [postTitle, setPostTitle] = useState("");
@@ -53,6 +55,9 @@ export default function CommunityPage() {
 
   const handleCreatePost = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
+
+    setIsSubmitting(true);
     try {
       await ApiClient.createCommunityPost({
         title: postTitle,
@@ -65,10 +70,15 @@ export default function CommunityPage() {
       await loadPosts();
     } catch (e: any) {
       alert(e.message);
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
   const handleLike = async (postId: string) => {
+    if (likingPostId === postId) return;
+    setLikingPostId(postId);
+
     const isAlreadyLiked = likedPosts[postId];
     setLikedPosts((prev) => ({ ...prev, [postId]: !isAlreadyLiked }));
     setPosts((prev) =>
@@ -83,6 +93,8 @@ export default function CommunityPage() {
       await ApiClient.likeCommunityPost(postId);
     } catch (e) {
       console.error(e);
+    } finally {
+      setLikingPostId(null);
     }
   };
 
@@ -146,8 +158,14 @@ export default function CommunityPage() {
           <p>Loading community stories...</p>
         </div>
       ) : posts.length === 0 ? (
-        <div className="text-center py-20 text-slate-300 text-sm bg-neutral-950 rounded-3xl border border-neutral-800">
-          No community stories found matching your search. Be the first to share one!
+        <div className="text-center py-20 text-slate-300 text-sm bg-neutral-950 rounded-3xl border border-neutral-800 space-y-4">
+          <Users className="w-10 h-10 text-slate-600 mx-auto" />
+          <h3 className="text-base font-bold text-white">No community stories found</h3>
+          <p className="text-xs text-slate-400">Be the first traveler to share hidden gems or tips with the community!</p>
+          <Button variant="gold" onClick={() => setIsCreateModalOpen(true)}>
+            <PlusCircle className="w-4 h-4 mr-1.5" />
+            <span>Share Your First Story</span>
+          </Button>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -163,6 +181,9 @@ export default function CommunityPage() {
                     <img
                       src={post.image_url}
                       alt={post.title}
+                      onError={(e) => {
+                        (e.currentTarget as HTMLImageElement).src = "https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=800&auto=format&fit=crop&q=80";
+                      }}
                       className="w-full h-full object-cover group-hover:scale-108 transition-transform duration-500"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black via-black/30 to-transparent" />
@@ -174,6 +195,7 @@ export default function CommunityPage() {
                     <div className="absolute top-4 right-4">
                       <button
                         onClick={() => handleLike(post.id)}
+                        disabled={likingPostId === post.id}
                         className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full backdrop-blur-md border font-black text-xs shadow-lg transition-all ${
                           isLiked
                             ? "bg-rose-500 text-white border-rose-400 scale-105 shadow-rose-500/30"
@@ -189,28 +211,31 @@ export default function CommunityPage() {
 
                 <div className="p-6 flex-1 flex flex-col justify-between space-y-5">
                   <div className="space-y-2.5">
-                    <h3 className="text-xl font-black text-white group-hover:text-gold-300 transition-colors leading-snug">
+                    <h3 className="text-xl font-black text-white group-hover:text-gold-300 transition-colors leading-snug break-words">
                       {post.title}
                     </h3>
-                    <p className="text-sm sm:text-base text-slate-300 leading-relaxed font-normal line-clamp-4">
+                    <p className="text-sm sm:text-base text-slate-300 leading-relaxed font-normal line-clamp-4 break-words">
                       {post.content}
                     </p>
                   </div>
 
                   <div className="pt-4 border-t border-neutral-800 flex items-center justify-between text-xs sm:text-sm text-slate-300">
-                    <div className="flex items-center space-x-3">
-                      <div className="relative">
+                    <div className="flex items-center space-x-3 min-w-0">
+                      <div className="relative shrink-0">
                         <img
                           src={post.author?.avatar_url || "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100"}
                           alt="Author"
+                          onError={(e) => {
+                            (e.currentTarget as HTMLImageElement).src = "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100";
+                          }}
                           className="w-8 h-8 rounded-full border-2 border-gold-400 object-cover"
                         />
                         <div className="absolute -bottom-1 -right-1 bg-gold-400 text-black rounded-full p-0.5 shadow-sm">
                           <ThumbsUp className="w-2.5 h-2.5" />
                         </div>
                       </div>
-                      <div>
-                        <span className="font-bold text-white block">
+                      <div className="min-w-0">
+                        <span className="font-bold text-white block truncate">
                           {post.author?.full_name || "Global Explorer"}
                         </span>
                         <span className="text-[11px] text-emerald-400 font-semibold block">Verified Traveler</span>
@@ -219,7 +244,8 @@ export default function CommunityPage() {
 
                     <button
                       onClick={() => handleLike(post.id)}
-                      className={`flex items-center gap-1.5 font-bold transition-colors px-3 py-1.5 rounded-xl border ${
+                      disabled={likingPostId === post.id}
+                      className={`flex items-center gap-1.5 font-bold transition-colors px-3 py-1.5 rounded-xl border shrink-0 ${
                         isLiked ? "bg-rose-500/20 text-rose-300 border-rose-500/40" : "bg-neutral-900 text-slate-300 hover:text-gold-300 border-neutral-800"
                       }`}
                     >
@@ -281,8 +307,8 @@ export default function CommunityPage() {
             <Button type="button" variant="ghost" onClick={() => setIsCreateModalOpen(false)}>
               Cancel
             </Button>
-            <Button type="submit" variant="gold" className="px-6 font-black">
-              Publish Story
+            <Button type="submit" variant="gold" className="px-6 font-black" disabled={isSubmitting}>
+              {isSubmitting ? "Publishing..." : "Publish Story"}
             </Button>
           </div>
         </form>

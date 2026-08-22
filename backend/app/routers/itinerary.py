@@ -5,6 +5,7 @@ from app.db.database import get_db
 from app.db.models.itinerary_item import ItineraryItem
 from app.core.security import get_current_user_id
 from app.schemas.itinerary import ItineraryItemUpdate, ItineraryItemResponse, ItineraryItemReorder
+from app.core.sanitizer import sanitize_text
 
 router = APIRouter(prefix="/itinerary-items", tags=["Itinerary Items"])
 
@@ -21,7 +22,7 @@ def update_itinerary_item(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Itinerary item not found")
 
     if item.trip_stop.trip.user_id != str(user_id):
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Ownership check failed")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Ownership check failed: you do not own this trip")
 
     new_date = data.date if data.date is not None else item.date
     stop = item.trip_stop
@@ -32,6 +33,13 @@ def update_itinerary_item(
         )
 
     update_data = data.model_dump(exclude_unset=True)
+    if "title" in update_data and update_data["title"]:
+        update_data["title"] = sanitize_text(update_data["title"])
+    if "description" in update_data:
+        update_data["description"] = sanitize_text(update_data["description"])
+    if "notes" in update_data:
+        update_data["notes"] = sanitize_text(update_data["notes"])
+
     for k, v in update_data.items():
         setattr(item, k, v)
 
@@ -51,8 +59,9 @@ def delete_itinerary_item(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Itinerary item not found")
 
     if item.trip_stop.trip.user_id != str(user_id):
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Ownership check failed")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Ownership check failed: you do not own this trip")
 
     db.delete(item)
     db.commit()
     return None
+

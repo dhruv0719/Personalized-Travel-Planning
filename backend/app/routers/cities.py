@@ -7,6 +7,9 @@ from app.db.models.activity import Activity
 from app.schemas.city import CityResponse, CityCreate, CityUpdate
 from app.schemas.activity import ActivityResponse
 
+from sqlalchemy import or_
+from app.core.search_utils import get_search_variations, escape_like, unaccent
+
 router = APIRouter(prefix="/cities", tags=["Cities & Destinations"])
 
 
@@ -22,16 +25,8 @@ def list_cities(
 ):
     query = db.query(City)
 
-    if search:
-        query = query.filter(
-            (City.name.ilike(f"%{search}%")) | 
-            (City.country.ilike(f"%{search}%")) | 
-            (City.region.ilike(f"%{search}%"))
-        )
-    if country:
-        query = query.filter(City.country.ilike(f"%{country}%"))
-    if region:
-        query = query.filter(City.region.ilike(f"%{region}%"))
+    if region and region.lower() not in ("all", "undefined", "null", ""):
+        query = query.filter(City.region.ilike(f"%{escape_like(region.strip())}%", escape="\\"))
 
     if sort_by == "popularity":
         query = query.order_by(City.popularity_score.desc())
@@ -42,7 +37,25 @@ def list_cities(
     elif sort_by == "cost_desc":
         query = query.order_by(City.cost_index.desc())
 
-    return query.offset(offset).limit(limit).all()
+    cities = query.all()
+
+    # Robust Unicode, Non-ASCII & Wildcard Unaccent Matching (Edge Cases 5.1 & 5.2)
+    if search and search.lower() not in ("undefined", "null", ""):
+        search_norm = unaccent(search).lower().strip()
+        filtered = []
+        for city in cities:
+            name_norm = unaccent(city.name or "").lower()
+            country_norm = unaccent(city.country or "").lower()
+            desc_norm = unaccent(city.description or "").lower()
+            if (search_norm in name_norm or search_norm in country_norm or search_norm in desc_norm):
+                filtered.append(city)
+        cities = filtered
+
+    if country and country.lower() not in ("all", "undefined", "null", ""):
+        country_norm = unaccent(country).lower().strip()
+        cities = [c for c in cities if country_norm in unaccent(c.country or "").lower()]
+
+    return cities[offset: offset + limit]
 
 
 @router.get("/{city_id}", response_model=CityResponse, summary="Get city details")

@@ -256,8 +256,20 @@ export default function ExploreCitiesPage() {
       {isLoading ? (
         <div className="py-20 text-center text-slate-300 text-sm">Loading destinations...</div>
       ) : cities.length === 0 ? (
-        <div className="text-center py-16 text-slate-400 text-sm bg-neutral-950 rounded-2xl border border-neutral-800">
-          No destinations found for this filter. Try selecting another state or country.
+        <div className="glass-panel rounded-2xl p-12 text-center border border-neutral-800 space-y-4">
+          <MapPin className="w-10 h-10 text-slate-600 mx-auto" />
+          <h3 className="text-base font-bold text-white">No destinations found</h3>
+          <p className="text-xs text-slate-400">No destinations matched your filter or search query.</p>
+          <button
+            onClick={() => {
+              setSearch("");
+              setSelectedCountry("all");
+              setSelectedState("all");
+            }}
+            className="inline-flex items-center space-x-2 px-4 py-2 rounded-xl bg-gold-400 text-slate-950 font-bold text-xs"
+          >
+            <span>Reset Search & Filters</span>
+          </button>
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -273,6 +285,9 @@ export default function ExploreCitiesPage() {
                 <img
                   src={city.image_url || "https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=600"}
                   alt={city.name}
+                  onError={(e) => {
+                    (e.currentTarget as HTMLImageElement).src = "https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=600&auto=format&fit=crop&q=80";
+                  }}
                   className="w-full h-full object-cover group-hover:scale-108 transition-transform duration-500"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black via-black/35 to-transparent" />

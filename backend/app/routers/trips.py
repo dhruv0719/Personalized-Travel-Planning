@@ -4,13 +4,14 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 from app.db.database import get_db
 from app.db.models.trip import Trip
-from app.core.security import get_current_user_id
+from app.core.security import get_current_user_id, get_optional_user_id
 from app.schemas.trip import TripCreate, TripUpdate, TripResponse, TripDetailResponse
 from app.schemas.itinerary import TripItineraryResponse
 from app.schemas.expense import BudgetSummaryResponse
 from app.services.trip_service import TripService
 from app.services.itinerary_service import ItineraryService
 from app.services.budget_service import BudgetService
+from app.core.sanitizer import sanitize_text
 
 router = APIRouter(prefix="/trips", tags=["Trips"])
 
@@ -40,7 +41,7 @@ def list_trips(
 @router.get("/{trip_id}", response_model=TripDetailResponse, summary="Get full trip details with stops")
 def get_trip(
     trip_id: str,
-    user_id: uuid.UUID = Depends(get_current_user_id),
+    user_id: Optional[uuid.UUID] = Depends(get_optional_user_id),
     db: Session = Depends(get_db)
 ):
     trip = TripService.get_trip_by_id(db, trip_id, user_id)
@@ -54,11 +55,19 @@ def update_trip(
     user_id: uuid.UUID = Depends(get_current_user_id),
     db: Session = Depends(get_db)
 ):
-    trip = TripService.get_trip_by_id(db, trip_id, user_id)
+    trip = db.query(Trip).filter(Trip.id == trip_id).first()
+    if not trip:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Trip not found")
+
     if trip.user_id != str(user_id):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="You can only edit your own trips")
 
     update_data = data.model_dump(exclude_unset=True)
+    if "name" in update_data and update_data["name"]:
+        update_data["name"] = sanitize_text(update_data["name"])
+    if "description" in update_data:
+        update_data["description"] = sanitize_text(update_data["description"])
+
     for key, value in update_data.items():
         setattr(trip, key, value)
 
@@ -73,7 +82,10 @@ def delete_trip(
     user_id: uuid.UUID = Depends(get_current_user_id),
     db: Session = Depends(get_db)
 ):
-    trip = TripService.get_trip_by_id(db, trip_id, user_id)
+    trip = db.query(Trip).filter(Trip.id == trip_id).first()
+    if not trip:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Trip not found")
+
     if trip.user_id != str(user_id):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="You can only delete your own trips")
 
@@ -82,10 +94,21 @@ def delete_trip(
     return None
 
 
+@router.post("/{trip_id}/clone", response_model=TripResponse, status_code=status.HTTP_201_CREATED, summary="Clone a public, shared, or owned trip")
+def clone_trip(
+    trip_id: str,
+    user_id: uuid.UUID = Depends(get_current_user_id),
+    db: Session = Depends(get_db)
+):
+    source_trip = TripService.get_trip_by_id(db, trip_id, user_id)
+    new_trip = TripService.clone_trip(db, source_trip, user_id)
+    return TripResponse.model_validate(new_trip)
+
+
 @router.get("/{trip_id}/itinerary", response_model=TripItineraryResponse, summary="Get structured day-wise itinerary")
 def get_trip_itinerary(
     trip_id: str,
-    user_id: uuid.UUID = Depends(get_current_user_id),
+    user_id: Optional[uuid.UUID] = Depends(get_optional_user_id),
     db: Session = Depends(get_db)
 ):
     trip = TripService.get_trip_by_id(db, trip_id, user_id)
@@ -95,7 +118,7 @@ def get_trip_itinerary(
 @router.get("/{trip_id}/budget", response_model=BudgetSummaryResponse, summary="Get budget calculation and cost breakdown")
 def get_trip_budget(
     trip_id: str,
-    user_id: uuid.UUID = Depends(get_current_user_id),
+    user_id: Optional[uuid.UUID] = Depends(get_optional_user_id),
     db: Session = Depends(get_db)
 ):
     trip = TripService.get_trip_by_id(db, trip_id, user_id)
@@ -105,8 +128,9 @@ def get_trip_budget(
 @router.get("/{trip_id}/calendar", summary="Get calendar schedule organized by date")
 def get_trip_calendar(
     trip_id: str,
-    user_id: uuid.UUID = Depends(get_current_user_id),
+    user_id: Optional[uuid.UUID] = Depends(get_optional_user_id),
     db: Session = Depends(get_db)
 ):
     trip = TripService.get_trip_by_id(db, trip_id, user_id)
     return ItineraryService.get_calendar_view(db, trip)
+

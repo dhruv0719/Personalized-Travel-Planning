@@ -1,5 +1,5 @@
 import uuid
-from typing import Optional, Dict, Any
+from typing import Optional
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from jose import jwt, JWTError
@@ -15,16 +15,23 @@ def get_current_user_id(
     Extracts and validates the authenticated user ID.
     Supports:
     1. Valid Supabase Auth JWT Bearer token
-    2. Fallback mock development user when ALLOW_DEV_AUTH=True or token is 'dev-token'
+    2. Fallback mock development user ('dev-token', 'demo-token', 'mock-token')
+    3. Direct user UUID as Bearer token in dev mode (ALLOW_DEV_AUTH=True) for multi-user permission tests
     """
-    # 1. Check if Bearer token is provided
-    if credentials:
+    if credentials and credentials.credentials:
         token = credentials.credentials
         
         # Fast local dev bypass token
-        if settings.ALLOW_DEV_AUTH and (token in ["dev-token", "demo-token", "mock-token"]):
+        if settings.ALLOW_DEV_AUTH and token in ["dev-token", "demo-token", "mock-token"]:
             return uuid.UUID(settings.DEV_USER_ID)
             
+        # Support passing a raw user UUID as token in dev mode for multi-user IDOR testing
+        if settings.ALLOW_DEV_AUTH:
+            try:
+                return uuid.UUID(token)
+            except ValueError:
+                pass
+
         # Supabase JWT Secret validation if configured
         if settings.SUPABASE_JWT_SECRET:
             try:
@@ -38,7 +45,6 @@ def get_current_user_id(
                 if user_id:
                     return uuid.UUID(user_id)
             except JWTError:
-                # If secret fails, or if decoding without verification in dev mode
                 pass
 
         # Try extracting sub from unverified claims if in dev mode
@@ -50,10 +56,6 @@ def get_current_user_id(
                     return uuid.UUID(sub)
             except Exception:
                 pass
-
-    # 2. If dev auth is allowed and no valid token was processed, fallback to default dev user
-    if settings.ALLOW_DEV_AUTH:
-        return uuid.UUID(settings.DEV_USER_ID)
 
     raise HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
@@ -67,10 +69,12 @@ def get_optional_user_id(
 ) -> Optional[uuid.UUID]:
     """
     Optional user ID extraction for public routes that can provide customized views if logged in.
+    Returns None if no credentials provided or token is invalid.
     """
-    if not credentials:
+    if not credentials or not credentials.credentials:
         return None
     try:
         return get_current_user_id(credentials)
     except HTTPException:
         return None
+
