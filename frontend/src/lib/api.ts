@@ -54,6 +54,20 @@ export class ApiClient {
       });
 
       if (!res.ok) {
+        // Handle 401 Token Expiry on protected routes (Edge Case 6.5)
+        if (res.status === 401 && typeof window !== "undefined") {
+          localStorage.removeItem("gt_auth_token");
+          const pathname = window.location.pathname;
+          if (
+            pathname !== "/login" && 
+            pathname !== "/signup" && 
+            !pathname.startsWith("/shared/") && 
+            pathname !== "/"
+          ) {
+            window.location.href = `/login?session_expired=true`;
+          }
+        }
+
         const errorData = await res.json().catch(() => ({ detail: res.statusText }));
         throw new Error(errorData.detail || `Request failed with status ${res.status}`);
       }
@@ -64,6 +78,10 @@ export class ApiClient {
 
       return await res.json();
     } catch (err: any) {
+      if (err.name === "TypeError" && err.message.includes("fetch")) {
+        console.warn(`[API] Network error fetching ${endpoint}`);
+        throw new Error("Network connection error. Please check your connection or backend server status.");
+      }
       console.warn(`[API] Failed to fetch ${endpoint}:`, err.message);
       throw err;
     }
@@ -195,6 +213,13 @@ export class ApiClient {
   public static async deleteStop(stopId: string): Promise<void> {
     return this.request<void>(`/stops/${stopId}`, {
       method: "DELETE",
+    });
+  }
+
+  public static async reorderStops(tripId: string, stopIds: string[]): Promise<{ message: string }> {
+    return this.request<{ message: string }>(`/trips/${tripId}/stops/reorder`, {
+      method: "PATCH",
+      body: JSON.stringify({ stop_ids: stopIds }),
     });
   }
 

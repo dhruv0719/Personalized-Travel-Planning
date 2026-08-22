@@ -145,18 +145,26 @@ def reorder_stops(
     existing_stops = db.query(TripStop).filter(TripStop.trip_id == trip_id).all()
     existing_ids = {s.id for s in existing_stops}
 
-    for s_id in data.stop_ids:
-        if s_id not in existing_ids:
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail=f"Stop ID '{s_id}' does not belong to this trip"
-            )
+    # 1. Reject duplicate stop IDs (Edge Case 4.3)
+    if len(data.stop_ids) != len(set(data.stop_ids)):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Corrupted reorder payload: duplicate stop IDs detected"
+        )
 
+    # 2. Reject partial or foreign stop ID lists (Edge Case 4.3)
+    if set(data.stop_ids) != existing_ids:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Corrupted reorder payload: must provide the complete set of stop IDs belonging to this trip"
+        )
+
+    # 3. Apply sequence order indexes
     for index, s_id in enumerate(data.stop_ids):
         db.query(TripStop).filter(TripStop.id == s_id, TripStop.trip_id == trip_id).update({"order_index": index + 1})
 
     db.commit()
-    return {"message": "Stops reordered successfully"}
+    return {"message": "Stops reordered successfully", "reordered_count": len(data.stop_ids)}
 
 
 @router.post("/stops/{stop_id}/itinerary-items", response_model=ItineraryItemResponse, status_code=status.HTTP_201_CREATED, summary="Add item to a stop")

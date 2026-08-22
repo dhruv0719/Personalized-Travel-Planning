@@ -3,15 +3,17 @@
 import React, { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
-import { 
-  Plus, 
-  MapPin, 
-  Calendar, 
-  DollarSign, 
-  Trash2, 
-  Clock, 
-  PlusCircle, 
-  ChevronRight, 
+import {
+  Plus,
+  MapPin,
+  Calendar,
+  DollarSign,
+  Trash2,
+  Clock,
+  PlusCircle,
+  ChevronRight,
+  ChevronUp,
+  ChevronDown,
   Layers,
   Sparkles,
   Share2,
@@ -55,6 +57,10 @@ export default function BuildItineraryPage() {
   const [newItemEndTime, setNewItemEndTime] = useState("12:00");
   const [newItemActivityId, setNewItemActivityId] = useState<string>("");
 
+  // Submission loading states (Edge Case 6.3)
+  const [isSubmittingStop, setIsSubmittingStop] = useState(false);
+  const [isSubmittingActivity, setIsSubmittingActivity] = useState(false);
+
   const refreshTrip = async () => {
     try {
       const data = await ApiClient.getTrip(tripId);
@@ -95,8 +101,31 @@ export default function BuildItineraryPage() {
     init();
   }, [tripId]);
 
+  // Stop Reordering (Edge Case 4.1 & 4.3)
+  const handleMoveStop = async (index: number, direction: 'up' | 'down') => {
+    const targetIndex = direction === 'up' ? index - 1 : index + 1;
+    if (targetIndex < 0 || targetIndex >= stops.length) return;
+
+    const newStops = [...stops];
+    const temp = newStops[index];
+    newStops[index] = newStops[targetIndex];
+    newStops[targetIndex] = temp;
+
+    setStops(newStops);
+
+    try {
+      await ApiClient.reorderStops(tripId, newStops.map((s) => s.id));
+      await refreshTrip();
+    } catch (err: any) {
+      alert(`Could not reorder stops: ${err.message}`);
+      await refreshTrip();
+    }
+  };
+
   const handleAddStop = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmittingStop) return;
+
     let arrival = newStopArrival;
     let departure = newStopDeparture;
 
@@ -123,6 +152,7 @@ export default function BuildItineraryPage() {
       }
     }
 
+    setIsSubmittingStop(true);
     try {
       await ApiClient.addStop(tripId, {
         city_id: newStopCityId,
@@ -135,6 +165,8 @@ export default function BuildItineraryPage() {
       await refreshTrip();
     } catch (err: any) {
       alert(`Could not add stop: ${err.message}`);
+    } finally {
+      setIsSubmittingStop(false);
     }
   };
 
@@ -192,6 +224,7 @@ export default function BuildItineraryPage() {
       return;
     }
 
+    setIsSubmittingActivity(true);
     try {
       await ApiClient.addItineraryItem(activeStopIdForActivity, {
         activity_id: newItemActivityId || undefined,
@@ -206,6 +239,8 @@ export default function BuildItineraryPage() {
       await refreshTrip();
     } catch (err: any) {
       alert(`Could not add itinerary item: ${err.message}`);
+    } finally {
+      setIsSubmittingActivity(false);
     }
   };
 
@@ -234,13 +269,13 @@ export default function BuildItineraryPage() {
       {/* Trip Header & View Modes Bar */}
       <div className="glass-panel rounded-3xl p-6 sm:p-8 border border-slate-800 space-y-6">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
+          <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2 mb-1.5">
               <Badge variant="brand">Itinerary Builder</Badge>
               <span className="text-xs text-slate-400 font-medium">{formatIndianDate(trip.start_date)} - {formatIndianDate(trip.end_date)}</span>
             </div>
-            <h1 className="text-2xl sm:text-4xl font-black text-white tracking-tight">{trip.name}</h1>
-            <p className="text-xs text-slate-400 mt-1 max-w-2xl">{trip.description}</p>
+            <h1 className="text-2xl sm:text-4xl font-black text-white tracking-tight break-words break-all">{trip.name}</h1>
+            <p className="text-xs text-slate-400 mt-1 max-w-2xl break-words">{trip.description}</p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
@@ -305,18 +340,37 @@ export default function BuildItineraryPage() {
                 key={stop.id}
                 className="glass-card rounded-2xl p-6 border border-slate-800 space-y-5"
               >
-                {/* Section Header */}
+                {/* Section Header with Reorder Controls (Edge Case 4.1) */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-800">
-                  <div className="flex items-center space-x-3">
-                    <div className="w-8 h-8 rounded-lg bg-brand-500/20 text-brand-400 font-bold flex items-center justify-center text-sm border border-brand-500/40">
-                      {index + 1}
+                  <div className="flex items-center space-x-3 min-w-0">
+                    <div className="flex flex-col items-center gap-0.5">
+                      <button
+                        onClick={() => handleMoveStop(index, 'up')}
+                        disabled={index === 0}
+                        className="p-1 rounded text-slate-400 hover:text-white hover:bg-slate-800 disabled:opacity-20 disabled:cursor-not-allowed transition-colors"
+                        title="Move Section Up"
+                      >
+                        <ChevronUp className="w-3.5 h-3.5" />
+                      </button>
+                      <div className="w-7 h-7 rounded-lg bg-brand-500/20 text-brand-400 font-bold flex items-center justify-center text-xs border border-brand-500/40">
+                        {index + 1}
+                      </div>
+                      <button
+                        onClick={() => handleMoveStop(index, 'down')}
+                        disabled={index === stops.length - 1}
+                        className="p-1 rounded text-slate-400 hover:text-white hover:bg-slate-800 disabled:opacity-20 disabled:cursor-not-allowed transition-colors"
+                        title="Move Section Down"
+                      >
+                        <ChevronDown className="w-3.5 h-3.5" />
+                      </button>
                     </div>
-                    <div>
-                      <h3 className="text-lg font-bold text-white flex items-center gap-2">
+
+                    <div className="min-w-0">
+                      <h3 className="text-lg font-bold text-white flex items-center gap-2 flex-wrap break-words break-all">
                         <span>{cityName}</span>
                         <span className="text-xs text-slate-400 font-normal">({stop.city?.country})</span>
                       </h3>
-                      <div className="flex items-center gap-3 text-xs text-slate-400 mt-0.5">
+                      <div className="flex flex-wrap items-center gap-3 text-xs text-slate-400 mt-0.5">
                         <span className="flex items-center gap-1">
                           <Calendar className="w-3.5 h-3.5 text-brand-400" />
                           {formatIndianDate(stop.arrival_date)} to {formatIndianDate(stop.departure_date)}
@@ -473,8 +527,8 @@ export default function BuildItineraryPage() {
             <Button type="button" variant="ghost" onClick={() => setIsAddStopModalOpen(false)}>
               Cancel
             </Button>
-            <Button type="submit" variant="primary">
-              Add Section
+            <Button type="submit" variant="primary" disabled={isSubmittingStop}>
+              {isSubmittingStop ? "Adding Section..." : "Add Section"}
             </Button>
           </div>
         </form>
@@ -497,7 +551,7 @@ export default function BuildItineraryPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-36 overflow-y-auto pr-1">
                 {(
                   cityActivities[
-                    stops.find((s) => s.id === activeStopIdForActivity)?.city_id || ""
+                  stops.find((s) => s.id === activeStopIdForActivity)?.city_id || ""
                   ] || []
                 ).map((act) => (
                   <div
@@ -507,13 +561,12 @@ export default function BuildItineraryPage() {
                       setNewItemCost(String(act.estimated_cost));
                       setNewItemActivityId(act.id);
                     }}
-                    className={`p-2.5 rounded-lg border text-left cursor-pointer transition-colors ${
-                      newItemActivityId === act.id
+                    className={`p-2.5 rounded-lg border text-left cursor-pointer transition-colors ${newItemActivityId === act.id
                         ? "bg-brand-500/20 border-brand-500 text-brand-200"
                         : "bg-slate-900/60 border-slate-800 text-slate-300 hover:border-slate-700"
-                    }`}
+                      }`}
                   >
-                    <p className="text-xs font-bold truncate">{act.name}</p>
+                    <p className="text-xs font-bold truncate break-words">{act.name}</p>
                     <p className="text-[11px] text-slate-500">{formatCurrency(act.estimated_cost)} • {act.category}</p>
                   </div>
                 ))}
@@ -586,8 +639,8 @@ export default function BuildItineraryPage() {
             <Button type="button" variant="ghost" onClick={() => setActiveStopIdForActivity(null)}>
               Cancel
             </Button>
-            <Button type="submit" variant="primary">
-              Schedule Item
+            <Button type="submit" variant="primary" disabled={isSubmittingActivity}>
+              {isSubmittingActivity ? "Scheduling..." : "Schedule Item"}
             </Button>
           </div>
         </form>

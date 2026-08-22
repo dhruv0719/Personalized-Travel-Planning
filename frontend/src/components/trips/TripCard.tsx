@@ -37,6 +37,9 @@ export const TripCard: React.FC<TripCardProps> = ({ trip, onDelete, onShare }) =
         <img
           src={trip.cover_image_url || "https://images.unsplash.com/photo-1488646953014-85cb44e25828?w=800&auto=format&fit=crop&q=80"}
           alt={trip.name}
+          onError={(e) => {
+            (e.currentTarget as HTMLImageElement).src = "https://images.unsplash.com/photo-1488646953014-85cb44e25828?w=800&auto=format&fit=crop&q=80";
+          }}
           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/40 to-transparent" />
@@ -61,11 +64,11 @@ export const TripCard: React.FC<TripCardProps> = ({ trip, onDelete, onShare }) =
       {/* Card Content */}
       <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
         <div>
-          <h3 className="text-lg font-bold text-white group-hover:text-brand-300 transition-colors line-clamp-1">
+          <h3 className="text-lg font-bold text-white group-hover:text-brand-300 transition-colors line-clamp-1 break-words break-all">
             {trip.name}
           </h3>
           {trip.description && (
-            <p className="text-xs text-slate-400 mt-1.5 line-clamp-2 leading-relaxed">
+            <p className="text-xs text-slate-400 mt-1.5 line-clamp-2 leading-relaxed break-words">
               {trip.description}
             </p>
           )}

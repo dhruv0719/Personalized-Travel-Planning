@@ -104,7 +104,20 @@ export default function ExploreCitiesPage() {
       {isLoading ? (
         <div className="py-20 text-center text-slate-400 text-xs">Loading destinations...</div>
       ) : cities.length === 0 ? (
-        <div className="text-center py-16 text-slate-500 text-xs">No destinations match your search.</div>
+        <div className="glass-panel rounded-2xl p-12 text-center border border-slate-800 space-y-4">
+          <MapPin className="w-10 h-10 text-slate-600 mx-auto" />
+          <h3 className="text-base font-bold text-white">No destinations found</h3>
+          <p className="text-xs text-slate-400">No global cities matched your filter or search query. Try clearing your search.</p>
+          <button
+            onClick={() => {
+              setSearch("");
+              setSelectedRegion("all");
+            }}
+            className="inline-flex items-center space-x-2 px-4 py-2 rounded-lg bg-brand-500 text-slate-950 font-bold text-xs"
+          >
+            <span>Reset Search & Filters</span>
+          </button>
+        </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {cities.map((city) => (
@@ -116,6 +129,9 @@ export default function ExploreCitiesPage() {
                 <img
                   src={city.image_url || "https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=600"}
                   alt={city.name}
+                  onError={(e) => {
+                    (e.currentTarget as HTMLImageElement).src = "https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=600&auto=format&fit=crop&q=80";
+                  }}
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/20 to-transparent" />
@@ -123,7 +139,7 @@ export default function ExploreCitiesPage() {
                   <Badge variant="brand">{city.region || "Global"}</Badge>
                 </div>
                 <div className="absolute bottom-3 left-3">
-                  <h3 className="text-xl font-bold text-white">{city.name}</h3>
+                  <h3 className="text-xl font-bold text-white break-words">{city.name}</h3>
                   <span className="text-xs text-brand-400 font-medium">{city.country}</span>
                 </div>
               </div>
