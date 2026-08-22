@@ -54,6 +54,20 @@ export class ApiClient {
       });
 
       if (!res.ok) {
+        // Handle 401 Token Expiry on protected routes (Edge Case 6.5)
+        if (res.status === 401 && typeof window !== "undefined") {
+          localStorage.removeItem("gt_auth_token");
+          const pathname = window.location.pathname;
+          if (
+            pathname !== "/login" && 
+            pathname !== "/signup" && 
+            !pathname.startsWith("/shared/") && 
+            pathname !== "/"
+          ) {
+            window.location.href = `/login?session_expired=true`;
+          }
+        }
+
         const errorData = await res.json().catch(() => ({ detail: res.statusText }));
         throw new Error(errorData.detail || `Request failed with status ${res.status}`);
       }
@@ -64,6 +78,10 @@ export class ApiClient {
 
       return await res.json();
     } catch (err: any) {
+      if (err.name === "TypeError" && err.message.includes("fetch")) {
+        console.warn(`[API] Network error fetching ${endpoint}`);
+        throw new Error("Network connection error. Please check your connection or backend server status.");
+      }
       console.warn(`[API] Failed to fetch ${endpoint}:`, err.message);
       throw err;
     }
@@ -198,6 +216,13 @@ export class ApiClient {
     });
   }
 
+  public static async reorderStops(tripId: string, stopIds: string[]): Promise<{ message: string }> {
+    return this.request<{ message: string }>(`/trips/${tripId}/stops/reorder`, {
+      method: "PATCH",
+      body: JSON.stringify({ stop_ids: stopIds }),
+    });
+  }
+
   // --- Itinerary Items ---
   public static async addItineraryItem(
     stopId: string,
@@ -246,15 +271,33 @@ export class ApiClient {
     });
   }
 
-  // --- Sharing ---
+  // --- Sharing & Cloning ---
   public static async createShareLink(tripId: string): Promise<{ share_token: string; public_url: string }> {
     return this.request<{ share_token: string; public_url: string }>(`/trips/${tripId}/share`, {
       method: "POST",
     });
   }
 
+  public static async revokeShareLink(tripId: string): Promise<{ message: string; is_active: boolean }> {
+    return this.request<{ message: string; is_active: boolean }>(`/trips/${tripId}/share`, {
+      method: "DELETE",
+    });
+  }
+
   public static async getSharedTrip(shareToken: string): Promise<any> {
     return this.request<any>(`/shared/${shareToken}`);
+  }
+
+  public static async cloneSharedTrip(shareToken: string): Promise<Trip> {
+    return this.request<Trip>(`/shared/${shareToken}/clone`, {
+      method: "POST",
+    });
+  }
+
+  public static async cloneTrip(tripId: string): Promise<Trip> {
+    return this.request<Trip>(`/trips/${tripId}/clone`, {
+      method: "POST",
+    });
   }
 
   // --- Community ---

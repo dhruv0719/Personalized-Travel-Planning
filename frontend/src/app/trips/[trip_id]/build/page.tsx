@@ -12,6 +12,8 @@ import {
   Clock, 
   PlusCircle, 
   ChevronRight, 
+  ChevronUp,
+  ChevronDown,
   Layers, 
   Sparkles, 
   Share2, 
@@ -73,6 +75,10 @@ export default function BuildItineraryPage() {
   const [newItemEndTime, setNewItemEndTime] = useState("12:00");
   const [newItemActivityId, setNewItemActivityId] = useState<string>("");
 
+  // Submission loading states
+  const [isSubmittingStop, setIsSubmittingStop] = useState(false);
+  const [isSubmittingActivity, setIsSubmittingActivity] = useState(false);
+
   const uniqueCountries = Array.from(new Set(availableCities.map((c) => c.country))).filter(Boolean) as string[];
   const filteredCitiesForStop = stopCountryFilter === "all"
     ? availableCities
@@ -133,8 +139,31 @@ export default function BuildItineraryPage() {
     init();
   }, [tripId]);
 
+  // Stop Reordering
+  const handleMoveStop = async (index: number, direction: 'up' | 'down') => {
+    const targetIndex = direction === 'up' ? index - 1 : index + 1;
+    if (targetIndex < 0 || targetIndex >= stops.length) return;
+
+    const newStops = [...stops];
+    const temp = newStops[index];
+    newStops[index] = newStops[targetIndex];
+    newStops[targetIndex] = temp;
+
+    setStops(newStops);
+
+    try {
+      await ApiClient.reorderStops(tripId, newStops.map((s) => s.id));
+      await refreshTrip();
+    } catch (err: any) {
+      alert(`Could not reorder stops: ${err.message}`);
+      await refreshTrip();
+    }
+  };
+
   const handleAddStop = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmittingStop) return;
+
     let arrival = newStopArrival;
     let departure = newStopDeparture;
 
@@ -161,6 +190,7 @@ export default function BuildItineraryPage() {
       }
     }
 
+    setIsSubmittingStop(true);
     try {
       await ApiClient.addStop(tripId, {
         city_id: newStopCityId,
@@ -173,6 +203,8 @@ export default function BuildItineraryPage() {
       await refreshTrip();
     } catch (err: any) {
       alert(`Could not add stop: ${err.message}`);
+    } finally {
+      setIsSubmittingStop(false);
     }
   };
 
@@ -207,14 +239,13 @@ export default function BuildItineraryPage() {
     setNewItemCost(String(act.estimated_cost));
     setNewItemActivityId(act.id);
     if (act.category === "Food") setNewItemType("meal");
-    else if (act.category === "Stay") setNewItemType("hotel");
-    else if (act.category === "Transit") setNewItemType("transport");
-    else setNewItemType("activity");
+    else if (act.category === "Adventure") setNewItemType("activity");
+    else if (act.category === "Culture" || act.category === "Sightseeing") setNewItemType("activity");
   };
 
   const handleCreateItineraryItem = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!activeStopIdForActivity) return;
+    if (!activeStopIdForActivity || isSubmittingActivity) return;
 
     const parsedCost = parseFloat(newItemCost);
     if (isNaN(parsedCost) || parsedCost < 0) {
@@ -222,37 +253,34 @@ export default function BuildItineraryPage() {
       return;
     }
 
-    const activeStop = stops.find((s) => s.id === activeStopIdForActivity);
-    if (activeStop) {
-      const stopArrival = new Date(activeStop.arrival_date);
-      const stopDeparture = new Date(activeStop.departure_date);
-      const itemDate = new Date(newItemDate);
+    if (activeStopForModal) {
+      const stopArr = new Date(activeStopForModal.arrival_date);
+      const stopDep = new Date(activeStopForModal.departure_date);
+      const itemD = new Date(newItemDate);
 
-      if (itemDate < stopArrival || itemDate > stopDeparture) {
-        alert(`Error: Activity date must be within stop dates (${formatIndianDate(activeStop.arrival_date)} to ${formatIndianDate(activeStop.departure_date)})`);
+      if (itemD < stopArr || itemD > stopDep) {
+        alert(`Error: Activity date must fall within destination stop dates (${activeStopForModal.arrival_date} to ${activeStopForModal.departure_date}).`);
         return;
       }
     }
 
-    if (newItemStartTime && newItemEndTime && newItemStartTime >= newItemEndTime) {
-      alert("Error: End time must be after start time.");
-      return;
-    }
-
+    setIsSubmittingActivity(true);
     try {
       await ApiClient.addItineraryItem(activeStopIdForActivity, {
-        activity_id: newItemActivityId || undefined,
         item_type: newItemType,
-        title: newItemTitle || "Scheduled Activity",
+        title: newItemTitle,
         date: newItemDate,
         start_time: newItemStartTime ? `${newItemStartTime}:00` : undefined,
         end_time: newItemEndTime ? `${newItemEndTime}:00` : undefined,
         estimated_cost: parsedCost,
+        order_index: (activeStopForModal?.itinerary_items?.length || 0) + 1,
       });
       setActiveStopIdForActivity(null);
       await refreshTrip();
     } catch (err: any) {
-      alert(`Could not add itinerary item: ${err.message}`);
+      alert(`Could not schedule item: ${err.message}`);
+    } finally {
+      setIsSubmittingActivity(false);
     }
   };
 
@@ -261,15 +289,22 @@ export default function BuildItineraryPage() {
       await ApiClient.deleteItineraryItem(itemId);
       await refreshTrip();
     } catch (err: any) {
-      alert(err.message);
+      alert(`Could not remove activity: ${err.message}`);
     }
+  };
+
+  const handleInviteCollaborator = (e: React.FormEvent) => {
+    e.preventDefault();
+    alert(`VIP Trip Collaboration Invite sent to: ${inviteEmail}`);
+    setInviteEmail("");
+    setIsInviteModalOpen(false);
   };
 
   if (isLoading || !trip) {
     return (
-      <div className="max-w-7xl mx-auto px-4 py-20 text-center bg-black">
-        <div className="w-12 h-12 border-4 border-gold-500 border-t-transparent rounded-full animate-spin mx-auto mb-4" />
-        <p className="text-sm text-slate-300">Loading VIP itinerary builder...</p>
+      <div className="max-w-7xl mx-auto px-4 py-20 text-center text-xs text-slate-400">
+        <div className="w-10 h-10 border-4 border-gold-500 border-t-transparent rounded-full animate-spin mx-auto mb-4" />
+        <p>Loading itinerary builder...</p>
       </div>
     );
   }
@@ -279,13 +314,13 @@ export default function BuildItineraryPage() {
       {/* Trip Header & View Modes Bar */}
       <div className="glass-panel rounded-3xl p-6 sm:p-8 border border-neutral-800 space-y-6 shadow-2xl bg-black">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
+          <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2 mb-1.5">
               <Badge variant="brand">Itinerary Builder</Badge>
               <span className="text-xs text-slate-400 font-medium">{trip.start_date} - {trip.end_date}</span>
             </div>
-            <h1 className="text-2xl sm:text-4xl font-black text-white tracking-tight">{trip.name}</h1>
-            <p className="text-sm text-slate-300 mt-1 max-w-2xl">{trip.description}</p>
+            <h1 className="text-2xl sm:text-4xl font-black text-white tracking-tight break-words">{trip.name}</h1>
+            <p className="text-sm text-slate-300 mt-1 max-w-2xl break-words">{trip.description}</p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
@@ -345,7 +380,7 @@ export default function BuildItineraryPage() {
                       {idx + 1}
                     </span>
                     <span className="text-xs font-bold text-white">{stop.city?.name}</span>
-                    <span className="text-xs text-gold-400 font-bold">(${stop.budget})</span>
+                    <span className="text-xs text-gold-400 font-bold">({formatCurrency(stop.budget)})</span>
                   </div>
                   {idx < stops.length - 1 && (
                     <ArrowRight className="w-4 h-4 text-gold-400 shrink-0" />
@@ -395,14 +430,33 @@ export default function BuildItineraryPage() {
                 key={stop.id}
                 className="glass-card rounded-3xl p-6 sm:p-7 border border-neutral-800 space-y-5 hover:border-gold-500/30 bg-black"
               >
-                {/* Section Header */}
+                {/* Section Header with Reorder Controls */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-neutral-800">
-                  <div className="flex items-center space-x-3.5">
-                    <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-emerald-500 to-gold-500 text-black font-black flex items-center justify-center text-sm shadow-md">
-                      {index + 1}
+                  <div className="flex items-center space-x-3 min-w-0">
+                    <div className="flex flex-col items-center gap-0.5">
+                      <button
+                        onClick={() => handleMoveStop(index, 'up')}
+                        disabled={index === 0}
+                        className="p-1 rounded text-slate-400 hover:text-white hover:bg-neutral-800 disabled:opacity-20 disabled:cursor-not-allowed transition-colors"
+                        title="Move Section Up"
+                      >
+                        <ChevronUp className="w-3.5 h-3.5" />
+                      </button>
+                      <div className="w-7 h-7 rounded-lg bg-emerald-500/20 text-emerald-400 font-bold flex items-center justify-center text-xs border border-emerald-500/40">
+                        {index + 1}
+                      </div>
+                      <button
+                        onClick={() => handleMoveStop(index, 'down')}
+                        disabled={index === stops.length - 1}
+                        className="p-1 rounded text-slate-400 hover:text-white hover:bg-neutral-800 disabled:opacity-20 disabled:cursor-not-allowed transition-colors"
+                        title="Move Section Down"
+                      >
+                        <ChevronDown className="w-3.5 h-3.5" />
+                      </button>
                     </div>
-                    <div>
-                      <h3 className="text-lg sm:text-xl font-black text-white flex items-center gap-2">
+
+                    <div className="min-w-0">
+                      <h3 className="text-lg sm:text-xl font-black text-white flex items-center gap-2 flex-wrap break-words">
                         <span>{cityName}</span>
                         <span className="text-xs text-emerald-400 font-bold">({stop.city?.country})</span>
                         <span className="text-xs text-slate-400 flex items-center gap-1 font-normal ml-2">
@@ -427,106 +481,97 @@ export default function BuildItineraryPage() {
                       variant="primary"
                       size="sm"
                       onClick={() => handleOpenAddActivity(stop)}
-                      className="text-xs font-black"
+                      className="text-xs font-bold bg-neutral-900 border border-neutral-700 text-gold-300 hover:bg-neutral-800"
                     >
-                      <Plus className="w-3.5 h-3.5 mr-1" />
-                      <span>+ Schedule Sights / Activity</span>
+                      <Plus className="w-3.5 h-3.5 mr-1 text-gold-400" />
+                      <span>Schedule Activity</span>
                     </Button>
                     <button
                       onClick={() => handleDeleteStop(stop.id)}
-                      className="p-2 rounded-xl text-slate-400 hover:text-red-400 hover:bg-neutral-900 transition-colors"
-                      title="Remove Destination"
+                      className="p-2 text-slate-400 hover:text-rose-400 rounded-xl hover:bg-neutral-800 transition-colors"
+                      title="Delete this destination section"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
                   </div>
                 </div>
 
-                {/* Itinerary Items in this Section */}
-                <div className="space-y-3">
+                {/* Scheduled Items List for this stop */}
+                <div className="space-y-2.5 pt-1">
                   {items.length === 0 ? (
-                    <div className="py-6 text-center text-xs text-slate-400 border border-dashed border-neutral-800 rounded-2xl bg-neutral-950">
-                      No sights or activities scheduled in {cityName} yet. Click "+ Schedule Sights / Activity" to choose from curated suggestions.
+                    <div className="text-center py-6 border border-dashed border-neutral-800 rounded-2xl space-y-2">
+                      <p className="text-xs text-slate-400">No scheduled sights or activities for this destination yet.</p>
+                      <button
+                        onClick={() => handleOpenAddActivity(stop)}
+                        className="text-xs font-bold text-gold-400 hover:underline"
+                      >
+                        + Pick from curated sights for {cityName}
+                      </button>
                     </div>
                   ) : (
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-                      {items.map((item) => (
-                        <div
-                          key={item.id}
-                          className="bg-neutral-900 rounded-2xl p-4 border border-neutral-800 flex items-start justify-between gap-3 group/item hover:border-gold-500/40 transition-all"
-                        >
-                          <div className="space-y-1.5">
-                            <div className="flex items-center gap-2">
-                              <span className="inline-flex items-center gap-1 text-[10px] uppercase font-black px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-                                {getItemTypeIcon(item.item_type)}
-                                <span>{item.item_type}</span>
+                    items.map((item) => (
+                      <div
+                        key={item.id}
+                        className="p-4 rounded-2xl bg-neutral-900 border border-neutral-800 flex items-center justify-between gap-4 group hover:border-gold-500/40 transition-all"
+                      >
+                        <div className="space-y-1 min-w-0 flex-1">
+                          <div className="flex items-center gap-2">
+                            <span className="inline-flex items-center gap-1 text-[10px] uppercase font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                              {getItemTypeIcon(item.item_type)}
+                              <span>{item.item_type}</span>
+                            </span>
+                            <span className="text-xs text-slate-400 font-medium">{item.date}</span>
+                            {item.start_time && (
+                              <span className="text-xs text-slate-400 flex items-center gap-1 font-medium">
+                                <Clock className="w-3 h-3 text-gold-400" />
+                                {item.start_time.slice(0, 5)} - {item.end_time?.slice(0, 5)}
                               </span>
-                              <span className="text-xs text-slate-400">{item.date}</span>
-                            </div>
-                            <h4 className="text-sm font-bold text-white group-hover/item:text-gold-300 transition-colors">{item.title}</h4>
-                            <div className="flex items-center gap-3 text-xs text-slate-300">
-                              {item.start_time && (
-                                <span className="flex items-center gap-1">
-                                  <Clock className="w-3.5 h-3.5 text-royal-400" />
-                                  {item.start_time.slice(0, 5)} - {item.end_time?.slice(0, 5)}
-                                </span>
-                              )}
-                              <span className="text-gold-400 font-black">
-                                {Number(item.estimated_cost) === 0 ? "Free" : formatCurrency(item.estimated_cost)}
-                              </span>
-                            </div>
+                            )}
                           </div>
+                          <h4 className="text-sm font-bold text-white group-hover:text-gold-300 transition-colors break-words">
+                            {item.title}
+                          </h4>
+                          {item.description && (
+                            <p className="text-xs text-slate-400 line-clamp-1">{item.description}</p>
+                          )}
+                        </div>
 
+                        <div className="flex items-center gap-3 shrink-0">
+                          <span className="text-xs font-bold text-gold-400">
+                            {Number(item.estimated_cost) === 0 ? "Free" : formatCurrency(item.estimated_cost)}
+                          </span>
                           <button
                             onClick={() => handleDeleteItem(item.id)}
-                            className="text-slate-500 hover:text-red-400 p-1.5 rounded-lg hover:bg-neutral-800 transition-colors"
+                            className="text-slate-500 hover:text-rose-400 p-1 transition-colors"
+                            title="Remove Activity"
                           >
-                            <Trash2 className="w-4 h-4" />
+                            <Trash2 className="w-3.5 h-3.5" />
                           </button>
                         </div>
-                      ))}
-                    </div>
+                      </div>
+                    ))
                   )}
                 </div>
               </div>
             );
           })
         )}
-
-        {/* Bottom CTA to add another destination stop */}
-        {stops.length > 0 && (
-          <div className="pt-2 flex justify-center">
-            <Button
-              variant="secondary"
-              className="border-dashed border-neutral-700 hover:border-gold-500 px-8 py-3.5 text-xs font-black text-gold-300"
-              onClick={() => setIsAddStopModalOpen(true)}
-            >
-              <PlusCircle className="w-4 h-4 text-gold-400 mr-2" />
-              <span>+ Add Another Destination Stop to Route</span>
-            </Button>
-          </div>
-        )}
       </div>
 
-      {/* Modal: Invite Companion */}
+      {/* Modal: Invite Collaborators */}
       <Modal
         isOpen={isInviteModalOpen}
         onClose={() => setIsInviteModalOpen(false)}
-        title="Invite Travel Companion"
+        title="Invite Travel Companions"
       >
-        <form onSubmit={(e) => {
-          e.preventDefault();
-          alert(`Invitation sent to ${inviteEmail}!`);
-          setIsInviteModalOpen(false);
-          setInviteEmail("");
-        }} className="space-y-4">
-          <p className="text-sm text-slate-300">
-            Invite friends or family to collaboratively view and edit this trip.
+        <form onSubmit={handleInviteCollaborator} className="space-y-4">
+          <p className="text-xs text-slate-300">
+            Invite friends or family to collaborate on your multi-city trip. They will receive access to schedule activities and track expenses in real-time.
           </p>
           <Input
             label="Companion Email Address"
             type="email"
-            placeholder="companion@example.com"
+            placeholder="companion@gmail.com"
             value={inviteEmail}
             onChange={(e) => setInviteEmail(e.target.value)}
             required
@@ -536,84 +581,69 @@ export default function BuildItineraryPage() {
               Cancel
             </Button>
             <Button type="submit" variant="gold">
-              Send Invite
+              Send VIP Invite
             </Button>
           </div>
         </form>
       </Modal>
 
-      {/* Modal: Add Destination Stop (Hierarchical Country ➔ City) */}
+      {/* Modal: Add Destination Stop with Country Filter */}
       <Modal
         isOpen={isAddStopModalOpen}
         onClose={() => setIsAddStopModalOpen(false)}
-        title="Add Destination Stop (Choose Country ➔ City)"
-        maxWidth="lg"
+        title="Add Destination Stop"
+        maxWidth="md"
       >
-        <form onSubmit={handleAddStop} className="space-y-5">
-          {/* Step 1: Country filter */}
-          <div className="space-y-2">
-            <label className="block text-xs font-extrabold uppercase tracking-wider text-emerald-400">
-              Filter by Country
+        <form onSubmit={handleAddStop} className="space-y-4">
+          {/* Country Selection */}
+          <div className="space-y-1.5">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-emerald-400">
+              Filter By Country
             </label>
-            <div className="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto">
-              <button
-                type="button"
-                onClick={() => setStopCountryFilter("all")}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold ${
-                  stopCountryFilter === "all" ? "bg-gold-400 text-black" : "bg-neutral-900 text-slate-300 border border-neutral-800"
-                }`}
-              >
-                All Countries
-              </button>
+            <select
+              value={stopCountryFilter}
+              onChange={(e) => {
+                setStopCountryFilter(e.target.value);
+                const match = e.target.value === "all"
+                  ? availableCities[0]
+                  : availableCities.find((c) => c.country === e.target.value);
+                if (match) setNewStopCityId(match.id);
+              }}
+              className="w-full bg-neutral-900 border border-neutral-800 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-gold-500"
+            >
+              <option value="all">All Available Countries</option>
               {uniqueCountries.map((country) => (
-                <button
-                  key={country}
-                  type="button"
-                  onClick={() => setStopCountryFilter(country)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-bold ${
-                    stopCountryFilter === country ? "bg-gold-400 text-black" : "bg-neutral-900 text-slate-300 border border-neutral-800"
-                  }`}
-                >
+                <option key={country} value={country}>
                   {country}
-                </button>
+                </option>
               ))}
-            </div>
+            </select>
           </div>
 
-          {/* Step 2: City Selector Grid */}
-          <div className="space-y-2">
-            <label className="block text-xs font-extrabold uppercase tracking-wider text-emerald-400">
-              Select City ({filteredCitiesForStop.length} available)
+          {/* Visual City Card Picker */}
+          <div className="space-y-1.5">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-300">
+              Select City Destination ({filteredCitiesForStop.length} available)
             </label>
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 max-h-60 overflow-y-auto pr-1">
-              {filteredCitiesForStop.map((c) => {
-                const isSelected = newStopCityId === c.id;
+            <div className="grid grid-cols-2 gap-2.5 max-h-48 overflow-y-auto pr-1">
+              {filteredCitiesForStop.map((city) => {
+                const isSelected = newStopCityId === city.id;
                 return (
                   <div
-                    key={c.id}
-                    onClick={() => setNewStopCityId(c.id)}
-                    className={`rounded-2xl border text-left cursor-pointer transition-all overflow-hidden relative group ${
+                    key={city.id}
+                    onClick={() => setNewStopCityId(city.id)}
+                    className={`p-2.5 rounded-xl border cursor-pointer transition-all flex items-center gap-2.5 ${
                       isSelected
-                        ? "bg-gold-500/20 border-gold-500 text-white shadow-gold-glow"
+                        ? "bg-gold-500/20 border-gold-500 text-gold-300 shadow-sm"
                         : "bg-neutral-900 border-neutral-800 text-slate-300 hover:border-neutral-700"
                     }`}
                   >
-                    <div className="relative h-20 w-full overflow-hidden bg-neutral-950">
-                      <img
-                        src={c.image_url || "https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=400"}
-                        alt={c.name}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-neutral-950 via-neutral-950/40 to-transparent" />
-                      {isSelected && (
-                        <div className="absolute top-2 right-2 bg-gold-400 text-black rounded-full p-0.5 font-bold">
-                          <Check className="w-3.5 h-3.5" />
-                        </div>
-                      )}
-                    </div>
-                    <div className="p-2.5">
-                      <span className="text-sm font-bold block truncate text-white">{c.name}</span>
-                      <span className="text-xs text-emerald-400 block truncate font-medium">{c.country}</span>
+                    {city.image_url && (
+                      <img src={city.image_url} alt={city.name} className="w-10 h-10 rounded-lg object-cover shrink-0" />
+                    )}
+                    <div className="min-w-0">
+                      <p className="text-xs font-bold truncate text-white">{city.name}</p>
+                      <p className="text-[10px] text-emerald-400 font-medium truncate">{city.country}</p>
                     </div>
                   </div>
                 );
@@ -627,8 +657,8 @@ export default function BuildItineraryPage() {
               type="date"
               value={newStopArrival}
               onChange={(e) => setNewStopArrival(e.target.value)}
-              min={trip.start_date}
-              max={trip.end_date}
+              min={trip?.start_date}
+              max={trip?.end_date}
               required
             />
             <Input
@@ -636,8 +666,8 @@ export default function BuildItineraryPage() {
               type="date"
               value={newStopDeparture}
               onChange={(e) => setNewStopDeparture(e.target.value)}
-              min={trip.start_date}
-              max={trip.end_date}
+              min={trip?.start_date}
+              max={trip?.end_date}
               required
             />
           </div>
@@ -656,8 +686,8 @@ export default function BuildItineraryPage() {
             <Button type="button" variant="ghost" onClick={() => setIsAddStopModalOpen(false)}>
               Cancel
             </Button>
-            <Button type="submit" variant="gold">
-              Add Stop to Itinerary
+            <Button type="submit" variant="gold" disabled={isSubmittingStop}>
+              {isSubmittingStop ? "Adding Section..." : "Add Stop to Itinerary"}
             </Button>
           </div>
         </form>
@@ -681,7 +711,7 @@ export default function BuildItineraryPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-56 overflow-y-auto pr-1">
                 {(
                   cityActivities[
-                    stops.find((s) => s.id === activeStopIdForActivity)?.city_id || ""
+                  stops.find((s) => s.id === activeStopIdForActivity)?.city_id || ""
                   ] || []
                 ).map((act) => (
                   <div
@@ -774,8 +804,8 @@ export default function BuildItineraryPage() {
             <Button type="button" variant="ghost" onClick={() => setActiveStopIdForActivity(null)}>
               Cancel
             </Button>
-            <Button type="submit" variant="gold">
-              Schedule into Day Plan
+            <Button type="submit" variant="gold" disabled={isSubmittingActivity}>
+              {isSubmittingActivity ? "Scheduling..." : "Schedule into Day Plan"}
             </Button>
           </div>
         </form>
